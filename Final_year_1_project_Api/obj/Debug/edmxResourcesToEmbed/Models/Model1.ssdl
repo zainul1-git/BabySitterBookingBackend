@@ -1,0 +1,185 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Schema Namespace="BabySitterBookingandBabyMinderFypModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2008" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+  <EntityType Name="Babysitter">
+    <Key>
+      <PropertyRef Name="babysitter_id" />
+    </Key>
+    <Property Name="babysitter_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="full_name" Type="varchar" MaxLength="100" />
+    <Property Name="email" Type="varchar" MaxLength="100" />
+    <Property Name="password" Type="varchar" MaxLength="255" />
+    <Property Name="cnic" Type="varchar" MaxLength="20" />
+    <Property Name="phone_no" Type="varchar" MaxLength="20" />
+    <Property Name="date_of_birth" Type="date" />
+    <Property Name="gender" Type="varchar" MaxLength="10" />
+    <Property Name="experience" Type="varchar" MaxLength="50" />
+    <Property Name="age" Type="int" />
+    <Property Name="city" Type="varchar" MaxLength="50" />
+    <Property Name="address" Type="varchar" MaxLength="255" />
+    <Property Name="min_child_age" Type="int" />
+    <Property Name="max_child_age" Type="int" />
+    <Property Name="charges" Type="decimal" Precision="10" Scale="2" />
+    <Property Name="picture" Type="varchar" MaxLength="255" />
+  </EntityType>
+  <EntityType Name="Child">
+    <Key>
+      <PropertyRef Name="child_id" />
+    </Key>
+    <Property Name="child_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="parent_id" Type="int" />
+    <Property Name="name" Type="varchar" MaxLength="100" />
+    <Property Name="age" Type="int" />
+    <Property Name="date_of_birth" Type="date" />
+    <Property Name="gender" Type="varchar" MaxLength="10" />
+    <Property Name="guardian_details" Type="varchar" MaxLength="255" />
+    <Property Name="guardian_contact" Type="varchar" MaxLength="20" />
+    <Property Name="relation" Type="varchar" MaxLength="50" />
+    <Property Name="picture" Type="varchar" MaxLength="255" />
+  </EntityType>
+  <EntityType Name="Hire">
+    <Key>
+      <PropertyRef Name="hire_id" />
+    </Key>
+    <Property Name="hire_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="parent_id" Type="int" />
+    <Property Name="babysitter_id" Type="int" />
+  </EntityType>
+  <EntityType Name="Parent">
+    <Key>
+      <PropertyRef Name="parent_id" />
+    </Key>
+    <Property Name="parent_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="full_name" Type="varchar" MaxLength="100" />
+    <Property Name="email" Type="varchar" MaxLength="100" />
+    <Property Name="password" Type="varchar" MaxLength="255" />
+    <Property Name="cnic" Type="varchar" MaxLength="20" />
+    <Property Name="phone_no" Type="varchar" MaxLength="20" />
+    <Property Name="address" Type="varchar" MaxLength="255" />
+    <Property Name="picture" Type="varchar" MaxLength="255" />
+  </EntityType>
+  <EntityType Name="Rating">
+    <Key>
+      <PropertyRef Name="rating_id" />
+    </Key>
+    <Property Name="rating_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="child_id" Type="int" />
+    <Property Name="babysitter_id" Type="int" />
+    <Property Name="rating" Type="int" />
+  </EntityType>
+  <EntityType Name="Schedule">
+    <Key>
+      <PropertyRef Name="schedule_id" />
+    </Key>
+    <Property Name="schedule_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="babysitter_id" Type="int" />
+    <Property Name="day" Type="varchar" MaxLength="10" />
+    <Property Name="start_time" Type="time" Precision="7" />
+    <Property Name="end_time" Type="time" Precision="7" />
+  </EntityType>
+  <Association Name="FK__Child__parent_id__5070F446">
+    <End Role="Parent" Type="Self.Parent" Multiplicity="0..1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="Child" Type="Self.Child" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Parent">
+        <PropertyRef Name="parent_id" />
+      </Principal>
+      <Dependent Role="Child">
+        <PropertyRef Name="parent_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Hire__babysitter__571DF1D5">
+    <End Role="Babysitter" Type="Self.Babysitter" Multiplicity="0..1" />
+    <End Role="Hire" Type="Self.Hire" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Babysitter">
+        <PropertyRef Name="babysitter_id" />
+      </Principal>
+      <Dependent Role="Hire">
+        <PropertyRef Name="babysitter_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Hire__parent_id__5629CD9C">
+    <End Role="Parent" Type="Self.Parent" Multiplicity="0..1" />
+    <End Role="Hire" Type="Self.Hire" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Parent">
+        <PropertyRef Name="parent_id" />
+      </Principal>
+      <Dependent Role="Hire">
+        <PropertyRef Name="parent_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Rating__babysitt__5BE2A6F2">
+    <End Role="Babysitter" Type="Self.Babysitter" Multiplicity="0..1" />
+    <End Role="Rating" Type="Self.Rating" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Babysitter">
+        <PropertyRef Name="babysitter_id" />
+      </Principal>
+      <Dependent Role="Rating">
+        <PropertyRef Name="babysitter_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Rating__child_id__5AEE82B9">
+    <End Role="Child" Type="Self.Child" Multiplicity="0..1" />
+    <End Role="Rating" Type="Self.Rating" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Child">
+        <PropertyRef Name="child_id" />
+      </Principal>
+      <Dependent Role="Rating">
+        <PropertyRef Name="child_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Schedule__babysi__6FE99F9F">
+    <End Role="Babysitter" Type="Self.Babysitter" Multiplicity="0..1" />
+    <End Role="Schedule" Type="Self.Schedule" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Babysitter">
+        <PropertyRef Name="babysitter_id" />
+      </Principal>
+      <Dependent Role="Schedule">
+        <PropertyRef Name="babysitter_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityContainer Name="BabySitterBookingandBabyMinderFypModelStoreContainer">
+    <EntitySet Name="Babysitter" EntityType="Self.Babysitter" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="Child" EntityType="Self.Child" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="Hire" EntityType="Self.Hire" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="Parent" EntityType="Self.Parent" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="Rating" EntityType="Self.Rating" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="Schedule" EntityType="Self.Schedule" Schema="dbo" store:Type="Tables" />
+    <AssociationSet Name="FK__Child__parent_id__5070F446" Association="Self.FK__Child__parent_id__5070F446">
+      <End Role="Parent" EntitySet="Parent" />
+      <End Role="Child" EntitySet="Child" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Hire__babysitter__571DF1D5" Association="Self.FK__Hire__babysitter__571DF1D5">
+      <End Role="Babysitter" EntitySet="Babysitter" />
+      <End Role="Hire" EntitySet="Hire" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Hire__parent_id__5629CD9C" Association="Self.FK__Hire__parent_id__5629CD9C">
+      <End Role="Parent" EntitySet="Parent" />
+      <End Role="Hire" EntitySet="Hire" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Rating__babysitt__5BE2A6F2" Association="Self.FK__Rating__babysitt__5BE2A6F2">
+      <End Role="Babysitter" EntitySet="Babysitter" />
+      <End Role="Rating" EntitySet="Rating" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Rating__child_id__5AEE82B9" Association="Self.FK__Rating__child_id__5AEE82B9">
+      <End Role="Child" EntitySet="Child" />
+      <End Role="Rating" EntitySet="Rating" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Schedule__babysi__6FE99F9F" Association="Self.FK__Schedule__babysi__6FE99F9F">
+      <End Role="Babysitter" EntitySet="Babysitter" />
+      <End Role="Schedule" EntitySet="Schedule" />
+    </AssociationSet>
+  </EntityContainer>
+</Schema>

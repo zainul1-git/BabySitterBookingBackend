@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="84a46c923adc4a8ba08ddb204f726499" Name="Diagram1" ZoomLevel="68">
+        <EntityTypeShape EntityType="BabySitterBookingandBabyMinderFypModel.Babysitter" Width="1.5" PointX="0.75" PointY="2.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BabySitterBookingandBabyMinderFypModel.Child" Width="1.5" PointX="0.75" PointY="9.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="BabySitterBookingandBabyMinderFypModel.Hire" Width="1.5" PointX="3" PointY="4.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="BabySitterBookingandBabyMinderFypModel.Parent" Width="1.5" PointX="1.5" PointY="13.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="BabySitterBookingandBabyMinderFypModel.Rating" Width="1.5" PointX="3" PointY="1" IsExpanded="true" />
+        <EntityTypeShape EntityType="BabySitterBookingandBabyMinderFypModel.Schedule" Width="1.5" PointX="3" PointY="9.75" IsExpanded="true" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__Hire__babysitter__571DF1D5" ManuallyRouted="false" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__Rating__babysitt__5BE2A6F2" ManuallyRouted="false" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__Schedule__babysi__6FE99F9F" ManuallyRouted="false" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__Child__parent_id__5070F446" ManuallyRouted="false" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__Rating__child_id__5AEE82B9" ManuallyRouted="false" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__Hire__parent_id__5629CD9C" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

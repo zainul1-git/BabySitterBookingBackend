@@ -1,0 +1,77 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+  <EntityContainerMapping StorageEntityContainer="BabySitterBookingAndBabyMinderModelStoreContainer" CdmEntityContainer="BabySitterBookingAndBabyMinderEntities">
+    <EntitySetMapping Name="Hires">
+      <EntityTypeMapping TypeName="BabySitterBookingAndBabyMinderModel.Hire">
+        <MappingFragment StoreEntitySet="Hire">
+          <ScalarProperty Name="hire_id" ColumnName="hire_id" />
+          <ScalarProperty Name="parent_id" ColumnName="parent_id" />
+          <ScalarProperty Name="babysitter_id" ColumnName="babysitter_id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="Parents">
+      <EntityTypeMapping TypeName="BabySitterBookingAndBabyMinderModel.Parent">
+        <MappingFragment StoreEntitySet="Parent">
+          <ScalarProperty Name="parent_id" ColumnName="parent_id" />
+          <ScalarProperty Name="full_name" ColumnName="full_name" />
+          <ScalarProperty Name="email" ColumnName="email" />
+          <ScalarProperty Name="password" ColumnName="password" />
+          <ScalarProperty Name="cnic" ColumnName="cnic" />
+          <ScalarProperty Name="phone_no" ColumnName="phone_no" />
+          <ScalarProperty Name="address" ColumnName="address" />
+          <ScalarProperty Name="picture" ColumnName="picture" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="Schedules">
+      <EntityTypeMapping TypeName="BabySitterBookingAndBabyMinderModel.Schedule">
+        <MappingFragment StoreEntitySet="Schedule">
+          <ScalarProperty Name="schedule_id" ColumnName="schedule_id" />
+          <ScalarProperty Name="babysitter_id" ColumnName="babysitter_id" />
+          <ScalarProperty Name="date" ColumnName="date" />
+          <ScalarProperty Name="time" ColumnName="time" />
+          <ScalarProperty Name="amount" ColumnName="amount" />
+          <ScalarProperty Name="preferred_location" ColumnName="preferred_location" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="Babysitters">
+      <EntityTypeMapping TypeName="BabySitterBookingAndBabyMinderModel.Babysitter">
+        <MappingFragment StoreEntitySet="Babysitter">
+          <ScalarProperty Name="picture" ColumnName="picture" />
+          <ScalarProperty Name="charges" ColumnName="charges" />
+          <ScalarProperty Name="max_child_age" ColumnName="max_child_age" />
+          <ScalarProperty Name="min_child_age" ColumnName="min_child_age" />
+          <ScalarProperty Name="address" ColumnName="address" />
+          <ScalarProperty Name="city" ColumnName="city" />
+          <ScalarProperty Name="experience" ColumnName="experience" />
+          <ScalarProperty Name="gender" ColumnName="gender" />
+          <ScalarProperty Name="date_of_birth" ColumnName="date_of_birth" />
+          <ScalarProperty Name="phone_no" ColumnName="phone_no" />
+          <ScalarProperty Name="cnic" ColumnName="cnic" />
+          <ScalarProperty Name="password" ColumnName="password" />
+          <ScalarProperty Name="email" ColumnName="email" />
+          <ScalarProperty Name="full_name" ColumnName="full_name" />
+          <ScalarProperty Name="babysitter_id" ColumnName="babysitter_id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="Children">
+      <EntityTypeMapping TypeName="BabySitterBookingAndBabyMinderModel.Child">
+        <MappingFragment StoreEntitySet="Child">
+          <ScalarProperty Name="picture" ColumnName="picture" />
+          <ScalarProperty Name="relation" ColumnName="relation" />
+          <ScalarProperty Name="guardian_contact" ColumnName="guardian_contact" />
+          <ScalarProperty Name="guardian_details" ColumnName="guardian_details" />
+          <ScalarProperty Name="specialNote" ColumnName="specialNote" />
+          <ScalarProperty Name="gender" ColumnName="gender" />
+          <ScalarProperty Name="date_of_birth" ColumnName="date_of_birth" />
+          <ScalarProperty Name="name" ColumnName="name" />
+          <ScalarProperty Name="parent_id" ColumnName="parent_id" />
+          <ScalarProperty Name="child_id" ColumnName="child_id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+  </EntityContainerMapping>
+</Mapping>
