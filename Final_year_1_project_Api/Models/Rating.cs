@@ -18,8 +18,13 @@ namespace Final_year_1_project_Api.Models
         public Nullable<int> child_id { get; set; }
         public Nullable<int> babysitter_id { get; set; }
         public Nullable<int> rating1 { get; set; }
+        public Nullable<int> hire_id { get; set; }
+        public Nullable<int> parent_id { get; set; }
+        public string comment { get; set; }
+        public System.DateTime rated_at { get; set; }
     
         public virtual Babysitter Babysitter { get; set; }
         public virtual Child Child { get; set; }
+        public virtual Hire Hire { get; set; }
     }
 }

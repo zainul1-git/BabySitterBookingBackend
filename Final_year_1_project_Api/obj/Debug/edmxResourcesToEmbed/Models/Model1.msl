@@ -42,6 +42,15 @@
     <EntitySetMapping Name="Hires">
       <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.Hire">
         <MappingFragment StoreEntitySet="Hire">
+          <ScalarProperty Name="completed_at" ColumnName="completed_at" />
+          <ScalarProperty Name="started_at" ColumnName="started_at" />
+          <ScalarProperty Name="responded_at" ColumnName="responded_at" />
+          <ScalarProperty Name="requested_at" ColumnName="requested_at" />
+          <ScalarProperty Name="status" ColumnName="status" />
+          <ScalarProperty Name="end_time" ColumnName="end_time" />
+          <ScalarProperty Name="start_time" ColumnName="start_time" />
+          <ScalarProperty Name="date" ColumnName="date" />
+          <ScalarProperty Name="child_id" ColumnName="child_id" />
           <ScalarProperty Name="hire_id" ColumnName="hire_id" />
           <ScalarProperty Name="parent_id" ColumnName="parent_id" />
           <ScalarProperty Name="babysitter_id" ColumnName="babysitter_id" />
@@ -65,6 +74,10 @@
     <EntitySetMapping Name="Ratings">
       <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.Rating">
         <MappingFragment StoreEntitySet="Rating">
+          <ScalarProperty Name="rated_at" ColumnName="rated_at" />
+          <ScalarProperty Name="comment" ColumnName="comment" />
+          <ScalarProperty Name="parent_id" ColumnName="parent_id" />
+          <ScalarProperty Name="hire_id" ColumnName="hire_id" />
           <ScalarProperty Name="rating_id" ColumnName="rating_id" />
           <ScalarProperty Name="child_id" ColumnName="child_id" />
           <ScalarProperty Name="babysitter_id" ColumnName="babysitter_id" />

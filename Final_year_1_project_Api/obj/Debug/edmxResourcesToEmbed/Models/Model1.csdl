@@ -40,6 +40,7 @@
     <Property Name="picture" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
     <NavigationProperty Name="Parent" Relationship="Self.FK__Child__parent_id__5070F446" FromRole="Child" ToRole="Parent" />
     <NavigationProperty Name="Ratings" Relationship="Self.FK__Rating__child_id__5AEE82B9" FromRole="Child" ToRole="Rating" />
+    <NavigationProperty Name="Hires" Relationship="BabySitterBookingandBabyMinderFypModel.FK_Hire_Child" FromRole="Child" ToRole="Hire" />
   </EntityType>
   <EntityType Name="Hire">
     <Key>
@@ -50,6 +51,17 @@
     <Property Name="babysitter_id" Type="Int32" />
     <NavigationProperty Name="Babysitter" Relationship="Self.FK__Hire__babysitter__571DF1D5" FromRole="Hire" ToRole="Babysitter" />
     <NavigationProperty Name="Parent" Relationship="Self.FK__Hire__parent_id__5629CD9C" FromRole="Hire" ToRole="Parent" />
+    <Property Name="child_id" Type="Int32" />
+    <Property Name="date" Type="DateTime" Precision="0" />
+    <Property Name="start_time" Type="Time" Precision="7" />
+    <Property Name="end_time" Type="Time" Precision="7" />
+    <Property Name="status" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="false" />
+    <Property Name="requested_at" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="responded_at" Type="DateTime" Precision="3" />
+    <Property Name="started_at" Type="DateTime" Precision="3" />
+    <Property Name="completed_at" Type="DateTime" Precision="3" />
+    <NavigationProperty Name="Child" Relationship="BabySitterBookingandBabyMinderFypModel.FK_Hire_Child" FromRole="Hire" ToRole="Child" />
+    <NavigationProperty Name="Ratings" Relationship="BabySitterBookingandBabyMinderFypModel.FK_Rating_Hire" FromRole="Hire" ToRole="Rating" />
   </EntityType>
   <EntityType Name="Parent">
     <Key>
@@ -76,6 +88,11 @@
     <Property Name="rating1" Type="Int32" />
     <NavigationProperty Name="Babysitter" Relationship="Self.FK__Rating__babysitt__5BE2A6F2" FromRole="Rating" ToRole="Babysitter" />
     <NavigationProperty Name="Child" Relationship="Self.FK__Rating__child_id__5AEE82B9" FromRole="Rating" ToRole="Child" />
+    <Property Name="hire_id" Type="Int32" />
+    <Property Name="parent_id" Type="Int32" />
+    <Property Name="comment" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
+    <Property Name="rated_at" Type="DateTime" Nullable="false" Precision="3" />
+    <NavigationProperty Name="Hire" Relationship="BabySitterBookingandBabyMinderFypModel.FK_Rating_Hire" FromRole="Rating" ToRole="Hire" />
   </EntityType>
   <EntityType Name="Schedule">
     <Key>
@@ -193,5 +210,37 @@
       <End Role="Parent" EntitySet="Parents" />
       <End Role="Hire" EntitySet="Hires" />
     </AssociationSet>
+    <AssociationSet Name="FK_Hire_Child" Association="BabySitterBookingandBabyMinderFypModel.FK_Hire_Child">
+      <End Role="Child" EntitySet="Children" />
+      <End Role="Hire" EntitySet="Hires" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Rating_Hire" Association="BabySitterBookingandBabyMinderFypModel.FK_Rating_Hire">
+      <End Role="Hire" EntitySet="Hires" />
+      <End Role="Rating" EntitySet="Ratings" />
+    </AssociationSet>
   </EntityContainer>
+  <Association Name="FK_Hire_Child">
+    <End Type="BabySitterBookingandBabyMinderFypModel.Child" Role="Child" Multiplicity="0..1" />
+    <End Type="BabySitterBookingandBabyMinderFypModel.Hire" Role="Hire" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Child">
+        <PropertyRef Name="child_id" />
+      </Principal>
+      <Dependent Role="Hire">
+        <PropertyRef Name="child_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Rating_Hire">
+    <End Type="BabySitterBookingandBabyMinderFypModel.Hire" Role="Hire" Multiplicity="0..1" />
+    <End Type="BabySitterBookingandBabyMinderFypModel.Rating" Role="Rating" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Hire">
+        <PropertyRef Name="hire_id" />
+      </Principal>
+      <Dependent Role="Rating">
+        <PropertyRef Name="hire_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
 </Schema>

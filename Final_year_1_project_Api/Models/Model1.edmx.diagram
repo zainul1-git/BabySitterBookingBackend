@@ -4,7 +4,7 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="84a46c923adc4a8ba08ddb204f726499" Name="Diagram1" ZoomLevel="68">
+      <Diagram DiagramId="84a46c923adc4a8ba08ddb204f726499" Name="Diagram1" ZoomLevel="63">
         <EntityTypeShape EntityType="BabySitterBookingandBabyMinderFypModel.Babysitter" Width="1.5" PointX="0.75" PointY="2.75" IsExpanded="true" />
         <EntityTypeShape EntityType="BabySitterBookingandBabyMinderFypModel.Child" Width="1.5" PointX="0.75" PointY="9.25" IsExpanded="true" />
         <EntityTypeShape EntityType="BabySitterBookingandBabyMinderFypModel.Hire" Width="1.5" PointX="3" PointY="4.125" IsExpanded="true" />
@@ -17,6 +17,8 @@
         <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__Child__parent_id__5070F446" ManuallyRouted="false" />
         <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__Rating__child_id__5AEE82B9" ManuallyRouted="false" />
         <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__Hire__parent_id__5629CD9C" ManuallyRouted="false" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK_Hire_Child" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK_Rating_Hire" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

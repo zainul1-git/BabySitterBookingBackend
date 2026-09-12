@@ -14,11 +14,27 @@ namespace Final_year_1_project_Api.Models
     
     public partial class Hire
     {
+        public Hire()
+        {
+            this.Ratings = new HashSet<Rating>();
+        }
+    
         public int hire_id { get; set; }
         public Nullable<int> parent_id { get; set; }
         public Nullable<int> babysitter_id { get; set; }
+        public Nullable<int> child_id { get; set; }
+        public Nullable<System.DateTime> date { get; set; }
+        public Nullable<System.TimeSpan> start_time { get; set; }
+        public Nullable<System.TimeSpan> end_time { get; set; }
+        public string status { get; set; }
+        public System.DateTime requested_at { get; set; }
+        public Nullable<System.DateTime> responded_at { get; set; }
+        public Nullable<System.DateTime> started_at { get; set; }
+        public Nullable<System.DateTime> completed_at { get; set; }
     
         public virtual Babysitter Babysitter { get; set; }
         public virtual Parent Parent { get; set; }
+        public virtual Child Child { get; set; }
+        public virtual ICollection<Rating> Ratings { get; set; }
     }
 }

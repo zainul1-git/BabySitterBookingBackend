@@ -4,7 +4,7 @@
   <edmx:Runtime>
     <!-- SSDL content -->
     <edmx:StorageModels>
-      <Schema Namespace="BabySitterBookingandBabyMinderFypModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2008" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+    <Schema Namespace="BabySitterBookingandBabyMinderFypModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2008" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
         <EntityType Name="Babysitter">
           <Key>
             <PropertyRef Name="babysitter_id" />
@@ -48,6 +48,15 @@
           <Property Name="hire_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="parent_id" Type="int" />
           <Property Name="babysitter_id" Type="int" />
+          <Property Name="child_id" Type="int" />
+          <Property Name="date" Type="date" />
+          <Property Name="start_time" Type="time" Precision="7" />
+          <Property Name="end_time" Type="time" Precision="7" />
+          <Property Name="status" Type="varchar" MaxLength="20" Nullable="false" />
+          <Property Name="requested_at" Type="datetime" Nullable="false" />
+          <Property Name="responded_at" Type="datetime" />
+          <Property Name="started_at" Type="datetime" />
+          <Property Name="completed_at" Type="datetime" />
         </EntityType>
         <EntityType Name="Parent">
           <Key>
@@ -70,6 +79,10 @@
           <Property Name="child_id" Type="int" />
           <Property Name="babysitter_id" Type="int" />
           <Property Name="rating" Type="int" />
+          <Property Name="hire_id" Type="int" />
+          <Property Name="parent_id" Type="int" />
+          <Property Name="comment" Type="varchar" MaxLength="500" />
+          <Property Name="rated_at" Type="datetime" Nullable="false" />
         </EntityType>
         <EntityType Name="Schedule">
           <Key>
@@ -155,6 +168,30 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_Hire_Child">
+          <End Role="Child" Type="Self.Child" Multiplicity="0..1" />
+          <End Role="Hire" Type="Self.Hire" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Child">
+              <PropertyRef Name="child_id" />
+            </Principal>
+            <Dependent Role="Hire">
+              <PropertyRef Name="child_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Rating_Hire">
+          <End Role="Hire" Type="Self.Hire" Multiplicity="0..1" />
+          <End Role="Rating" Type="Self.Rating" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Hire">
+              <PropertyRef Name="hire_id" />
+            </Principal>
+            <Dependent Role="Rating">
+              <PropertyRef Name="hire_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <EntityContainer Name="BabySitterBookingandBabyMinderFypModelStoreContainer">
           <EntitySet Name="Babysitter" EntityType="Self.Babysitter" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Child" EntityType="Self.Child" Schema="dbo" store:Type="Tables" />
@@ -186,9 +223,16 @@
             <End Role="Babysitter" EntitySet="Babysitter" />
             <End Role="Schedule" EntitySet="Schedule" />
           </AssociationSet>
+          <AssociationSet Name="FK_Hire_Child" Association="Self.FK_Hire_Child">
+            <End Role="Child" EntitySet="Child" />
+            <End Role="Hire" EntitySet="Hire" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Rating_Hire" Association="Self.FK_Rating_Hire">
+            <End Role="Hire" EntitySet="Hire" />
+            <End Role="Rating" EntitySet="Rating" />
+          </AssociationSet>
         </EntityContainer>
-      </Schema>
-    </edmx:StorageModels>
+      </Schema></edmx:StorageModels>
     <!-- CSDL content -->
     <edmx:ConceptualModels>
       <Schema Namespace="BabySitterBookingandBabyMinderFypModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
@@ -232,6 +276,7 @@
           <Property Name="picture" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
           <NavigationProperty Name="Parent" Relationship="Self.FK__Child__parent_id__5070F446" FromRole="Child" ToRole="Parent" />
           <NavigationProperty Name="Ratings" Relationship="Self.FK__Rating__child_id__5AEE82B9" FromRole="Child" ToRole="Rating" />
+          <NavigationProperty Name="Hires" Relationship="BabySitterBookingandBabyMinderFypModel.FK_Hire_Child" FromRole="Child" ToRole="Hire" />
         </EntityType>
         <EntityType Name="Hire">
           <Key>
@@ -242,6 +287,17 @@
           <Property Name="babysitter_id" Type="Int32" />
           <NavigationProperty Name="Babysitter" Relationship="Self.FK__Hire__babysitter__571DF1D5" FromRole="Hire" ToRole="Babysitter" />
           <NavigationProperty Name="Parent" Relationship="Self.FK__Hire__parent_id__5629CD9C" FromRole="Hire" ToRole="Parent" />
+          <Property Name="child_id" Type="Int32" />
+          <Property Name="date" Type="DateTime" Precision="0" />
+          <Property Name="start_time" Type="Time" Precision="7" />
+          <Property Name="end_time" Type="Time" Precision="7" />
+          <Property Name="status" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="requested_at" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="responded_at" Type="DateTime" Precision="3" />
+          <Property Name="started_at" Type="DateTime" Precision="3" />
+          <Property Name="completed_at" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="Child" Relationship="BabySitterBookingandBabyMinderFypModel.FK_Hire_Child" FromRole="Hire" ToRole="Child" />
+          <NavigationProperty Name="Ratings" Relationship="BabySitterBookingandBabyMinderFypModel.FK_Rating_Hire" FromRole="Hire" ToRole="Rating" />
         </EntityType>
         <EntityType Name="Parent">
           <Key>
@@ -268,6 +324,11 @@
           <Property Name="rating1" Type="Int32" />
           <NavigationProperty Name="Babysitter" Relationship="Self.FK__Rating__babysitt__5BE2A6F2" FromRole="Rating" ToRole="Babysitter" />
           <NavigationProperty Name="Child" Relationship="Self.FK__Rating__child_id__5AEE82B9" FromRole="Rating" ToRole="Child" />
+          <Property Name="hire_id" Type="Int32" />
+          <Property Name="parent_id" Type="Int32" />
+          <Property Name="comment" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
+          <Property Name="rated_at" Type="DateTime" Nullable="false" Precision="3" />
+          <NavigationProperty Name="Hire" Relationship="BabySitterBookingandBabyMinderFypModel.FK_Rating_Hire" FromRole="Rating" ToRole="Hire" />
         </EntityType>
         <EntityType Name="Schedule">
           <Key>
@@ -385,7 +446,39 @@
             <End Role="Parent" EntitySet="Parents" />
             <End Role="Hire" EntitySet="Hires" />
           </AssociationSet>
+          <AssociationSet Name="FK_Hire_Child" Association="BabySitterBookingandBabyMinderFypModel.FK_Hire_Child">
+            <End Role="Child" EntitySet="Children" />
+            <End Role="Hire" EntitySet="Hires" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Rating_Hire" Association="BabySitterBookingandBabyMinderFypModel.FK_Rating_Hire">
+            <End Role="Hire" EntitySet="Hires" />
+            <End Role="Rating" EntitySet="Ratings" />
+          </AssociationSet>
         </EntityContainer>
+        <Association Name="FK_Hire_Child">
+          <End Type="BabySitterBookingandBabyMinderFypModel.Child" Role="Child" Multiplicity="0..1" />
+          <End Type="BabySitterBookingandBabyMinderFypModel.Hire" Role="Hire" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Child">
+              <PropertyRef Name="child_id" />
+            </Principal>
+            <Dependent Role="Hire">
+              <PropertyRef Name="child_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Rating_Hire">
+          <End Type="BabySitterBookingandBabyMinderFypModel.Hire" Role="Hire" Multiplicity="0..1" />
+          <End Type="BabySitterBookingandBabyMinderFypModel.Rating" Role="Rating" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Hire">
+              <PropertyRef Name="hire_id" />
+            </Principal>
+            <Dependent Role="Rating">
+              <PropertyRef Name="hire_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -433,6 +526,15 @@
           <EntitySetMapping Name="Hires">
             <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.Hire">
               <MappingFragment StoreEntitySet="Hire">
+                <ScalarProperty Name="completed_at" ColumnName="completed_at" />
+                <ScalarProperty Name="started_at" ColumnName="started_at" />
+                <ScalarProperty Name="responded_at" ColumnName="responded_at" />
+                <ScalarProperty Name="requested_at" ColumnName="requested_at" />
+                <ScalarProperty Name="status" ColumnName="status" />
+                <ScalarProperty Name="end_time" ColumnName="end_time" />
+                <ScalarProperty Name="start_time" ColumnName="start_time" />
+                <ScalarProperty Name="date" ColumnName="date" />
+                <ScalarProperty Name="child_id" ColumnName="child_id" />
                 <ScalarProperty Name="hire_id" ColumnName="hire_id" />
                 <ScalarProperty Name="parent_id" ColumnName="parent_id" />
                 <ScalarProperty Name="babysitter_id" ColumnName="babysitter_id" />
@@ -456,6 +558,10 @@
           <EntitySetMapping Name="Ratings">
             <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.Rating">
               <MappingFragment StoreEntitySet="Rating">
+                <ScalarProperty Name="rated_at" ColumnName="rated_at" />
+                <ScalarProperty Name="comment" ColumnName="comment" />
+                <ScalarProperty Name="parent_id" ColumnName="parent_id" />
+                <ScalarProperty Name="hire_id" ColumnName="hire_id" />
                 <ScalarProperty Name="rating_id" ColumnName="rating_id" />
                 <ScalarProperty Name="child_id" ColumnName="child_id" />
                 <ScalarProperty Name="babysitter_id" ColumnName="babysitter_id" />

@@ -43,6 +43,15 @@
     <Property Name="hire_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
     <Property Name="parent_id" Type="int" />
     <Property Name="babysitter_id" Type="int" />
+    <Property Name="child_id" Type="int" />
+    <Property Name="date" Type="date" />
+    <Property Name="start_time" Type="time" Precision="7" />
+    <Property Name="end_time" Type="time" Precision="7" />
+    <Property Name="status" Type="varchar" MaxLength="20" Nullable="false" />
+    <Property Name="requested_at" Type="datetime" Nullable="false" />
+    <Property Name="responded_at" Type="datetime" />
+    <Property Name="started_at" Type="datetime" />
+    <Property Name="completed_at" Type="datetime" />
   </EntityType>
   <EntityType Name="Parent">
     <Key>
@@ -65,6 +74,10 @@
     <Property Name="child_id" Type="int" />
     <Property Name="babysitter_id" Type="int" />
     <Property Name="rating" Type="int" />
+    <Property Name="hire_id" Type="int" />
+    <Property Name="parent_id" Type="int" />
+    <Property Name="comment" Type="varchar" MaxLength="500" />
+    <Property Name="rated_at" Type="datetime" Nullable="false" />
   </EntityType>
   <EntityType Name="Schedule">
     <Key>
@@ -150,6 +163,30 @@
       </Dependent>
     </ReferentialConstraint>
   </Association>
+  <Association Name="FK_Hire_Child">
+    <End Role="Child" Type="Self.Child" Multiplicity="0..1" />
+    <End Role="Hire" Type="Self.Hire" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Child">
+        <PropertyRef Name="child_id" />
+      </Principal>
+      <Dependent Role="Hire">
+        <PropertyRef Name="child_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Rating_Hire">
+    <End Role="Hire" Type="Self.Hire" Multiplicity="0..1" />
+    <End Role="Rating" Type="Self.Rating" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Hire">
+        <PropertyRef Name="hire_id" />
+      </Principal>
+      <Dependent Role="Rating">
+        <PropertyRef Name="hire_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
   <EntityContainer Name="BabySitterBookingandBabyMinderFypModelStoreContainer">
     <EntitySet Name="Babysitter" EntityType="Self.Babysitter" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Child" EntityType="Self.Child" Schema="dbo" store:Type="Tables" />
@@ -180,6 +217,14 @@
     <AssociationSet Name="FK__Schedule__babysi__6FE99F9F" Association="Self.FK__Schedule__babysi__6FE99F9F">
       <End Role="Babysitter" EntitySet="Babysitter" />
       <End Role="Schedule" EntitySet="Schedule" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Hire_Child" Association="Self.FK_Hire_Child">
+      <End Role="Child" EntitySet="Child" />
+      <End Role="Hire" EntitySet="Hire" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Rating_Hire" Association="Self.FK_Rating_Hire">
+      <End Role="Hire" EntitySet="Hire" />
+      <End Role="Rating" EntitySet="Rating" />
     </AssociationSet>
   </EntityContainer>
 </Schema>

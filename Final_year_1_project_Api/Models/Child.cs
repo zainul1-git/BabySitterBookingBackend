@@ -17,6 +17,7 @@ namespace Final_year_1_project_Api.Models
         public Child()
         {
             this.Ratings = new HashSet<Rating>();
+            this.Hires = new HashSet<Hire>();
         }
     
         public int child_id { get; set; }
@@ -32,5 +33,6 @@ namespace Final_year_1_project_Api.Models
     
         public virtual Parent Parent { get; set; }
         public virtual ICollection<Rating> Ratings { get; set; }
+        public virtual ICollection<Hire> Hires { get; set; }
     }
 }

@@ -1,1 +1,14 @@
-﻿
+﻿# Sensitive Config Files
+web.config
+web.Debug.config
+web.Release.config
+
+# Build outputs & packages
+bin/
+obj/
+.vs/
+packages/
+
+# Local Databases
+*.mdf
+*.ldf
