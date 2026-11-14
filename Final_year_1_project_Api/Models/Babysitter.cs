@@ -19,6 +19,8 @@ namespace Final_year_1_project_Api.Models
             this.Hires = new HashSet<Hire>();
             this.Ratings = new HashSet<Rating>();
             this.Schedules = new HashSet<Schedule>();
+            this.ParentRatings = new HashSet<ParentRating>();
+            this.FeedSessions = new HashSet<FeedSession>();
         }
     
         public int babysitter_id { get; set; }
@@ -37,9 +39,14 @@ namespace Final_year_1_project_Api.Models
         public Nullable<int> max_child_age { get; set; }
         public Nullable<decimal> charges { get; set; }
         public string picture { get; set; }
+        public Nullable<double> latitude { get; set; }
+        public Nullable<double> longitude { get; set; }
+        public Nullable<double> radius_km { get; set; }
     
         public virtual ICollection<Hire> Hires { get; set; }
         public virtual ICollection<Rating> Ratings { get; set; }
         public virtual ICollection<Schedule> Schedules { get; set; }
+        public virtual ICollection<ParentRating> ParentRatings { get; set; }
+        public virtual ICollection<FeedSession> FeedSessions { get; set; }
     }
 }

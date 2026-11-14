@@ -18,6 +18,8 @@ namespace Final_year_1_project_Api.Models
         {
             this.Children = new HashSet<Child>();
             this.Hires = new HashSet<Hire>();
+            this.ParentRatings = new HashSet<ParentRating>();
+            this.LiveSessions = new HashSet<LiveSession>();
         }
     
         public int parent_id { get; set; }
@@ -31,5 +33,7 @@ namespace Final_year_1_project_Api.Models
     
         public virtual ICollection<Child> Children { get; set; }
         public virtual ICollection<Hire> Hires { get; set; }
+        public virtual ICollection<ParentRating> ParentRatings { get; set; }
+        public virtual ICollection<LiveSession> LiveSessions { get; set; }
     }
 }

@@ -1,0 +1,22 @@
+# Sensitive Config Files
+web.config
+web.Debug.config
+web.Release.config
+Secrets.config
+
+# Build outputs & packages
+bin/
+obj/
+.vs/
+packages/
+
+# Visual Studio user files
+*.user
+*.suo
+
+# Large files
+Videos/
+
+# Local Databases
+*.mdf
+*.ldf

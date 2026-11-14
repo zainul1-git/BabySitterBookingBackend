@@ -4,7 +4,7 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="84a46c923adc4a8ba08ddb204f726499" Name="Diagram1" ZoomLevel="63">
+      <Diagram DiagramId="84a46c923adc4a8ba08ddb204f726499" Name="Diagram1" ZoomLevel="54">
         <EntityTypeShape EntityType="BabySitterBookingandBabyMinderFypModel.Babysitter" Width="1.5" PointX="0.75" PointY="2.75" IsExpanded="true" />
         <EntityTypeShape EntityType="BabySitterBookingandBabyMinderFypModel.Child" Width="1.5" PointX="0.75" PointY="9.25" IsExpanded="true" />
         <EntityTypeShape EntityType="BabySitterBookingandBabyMinderFypModel.Hire" Width="1.5" PointX="3" PointY="4.125" IsExpanded="true" />
@@ -19,6 +19,24 @@
         <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__Hire__parent_id__5629CD9C" ManuallyRouted="false" />
         <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK_Hire_Child" />
         <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK_Rating_Hire" />
+        <EntityTypeShape EntityType="BabySitterBookingandBabyMinderFypModel.ParentRating" Width="1.5" PointX="5.25" PointY="8.125" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__ParentRat__babys__19DFD96B" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__ParentRat__hire___17F790F9" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__ParentRat__paren__18EBB532" />
+        <EntityTypeShape EntityType="BabySitterBookingandBabyMinderFypModel.FeedClip" Width="1.5" PointX="7.5" PointY="7.125" />
+        <EntityTypeShape EntityType="BabySitterBookingandBabyMinderFypModel.FeedSession" Width="1.5" PointX="5.25" PointY="3.375" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__FeedSessi__babys__1F98B2C1" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__FeedClip__child___25518C17" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__FeedSessi__child__1EA48E88" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__FeedClip__sessio__245D67DE" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__FeedSessi__hire___208CD6FA" />
+        <EntityTypeShape EntityType="BabySitterBookingandBabyMinderFypModel.JobTask" Width="1.5" PointX="5.25" PointY="0.75" />
+        <EntityTypeShape EntityType="BabySitterBookingandBabyMinderFypModel.TaskLog" Width="1.5" PointX="7.5" PointY="4.375" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK_JobTask_Hire" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK_TaskLog_JobTask" />
+        <EntityTypeShape EntityType="BabySitterBookingandBabyMinderFypModel.LiveSession" Width="1.5" PointX="3.75" PointY="13.375" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__LiveSessi__child__339FAB6E" />
+        <AssociationConnector Association="BabySitterBookingandBabyMinderFypModel.FK__LiveSessi__paren__3493CFA7" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

@@ -6,6 +6,8 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Cors;
+using System.IO;
+using System.Web;
 
 namespace Final_year_1_project_Api.Controllers
 {
@@ -62,6 +64,45 @@ namespace Final_year_1_project_Api.Controllers
             }
         }//createBabySitter fnt
 
+
+        [HttpPost]
+        [Route("UploadImage")]
+        public HttpResponseMessage UploadImage(UploadImageModel model)
+        {
+            try
+            {
+                if (model == null || string.IsNullOrEmpty(model.base64Image))
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, "No image data");
+
+                // agar "data:image/jpeg;base64,...." prefix ho to hata do
+                string base64Data = model.base64Image;
+                if (base64Data.Contains(","))
+                    base64Data = base64Data.Substring(base64Data.IndexOf(",") + 1);
+
+                byte[] imageBytes = Convert.FromBase64String(base64Data);
+
+                string fileName = $"{Guid.NewGuid()}.jpg";
+                string folderPath = HttpContext.Current.Server.MapPath("~/Images");
+
+                if (!Directory.Exists(folderPath))
+                    Directory.CreateDirectory(folderPath);
+
+                string filePath = Path.Combine(folderPath, fileName);
+                File.WriteAllBytes(filePath, imageBytes);
+
+                return Request.CreateResponse(HttpStatusCode.OK, new { fileName = fileName });
+            }
+            catch (Exception ex)
+            {
+                var msg = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                return Request.CreateResponse(HttpStatusCode.InternalServerError, msg);
+            }
+        }
+
+
+
+
+
         [HttpPost]
         public HttpResponseMessage CreateChildProfileParentSide(Child child)
         {
@@ -85,19 +126,107 @@ namespace Final_year_1_project_Api.Controllers
         }//createBabySitter fnt
 
 
+
+
+
         // for POSTMAN
 
-//        {
-//  "parent_id": 1,
-//  "name": "Ali",
-//  "age": 5,
-//  "date_of_birth": "2020-05-01",
-//  "gender": "Male",
-//  "guardian_details": "Ahmed Khan",
-//  "guardian_contact": "03001234567",
-//  "relation": "Father",
-//  "picture": ""
-//}
+        //        {
+        //  "parent_id": 1,
+        //  "name": "Ali",
+        //  "age": 5,
+        //  "date_of_birth": "2020-05-01",
+        //  "gender": "Male",
+        //  "guardian_details": "Ahmed Khan",
+        //  "guardian_contact": "03001234567",
+        //  "relation": "Father",
+        //  "picture": ""
+        //}
+
+
+
+
+        
+
+
+        // Parent ke saare children ki list (multiple children support)
+        [HttpGet]
+        [Route("GetChildrenByParent")]
+        public HttpResponseMessage GetChildrenByParent(int parentId)
+        {
+            try
+            {
+                var children = db.Children
+                    .Where(c => c.parent_id == parentId)
+                    .Select(c => new
+                    {
+                        c.child_id,
+                        c.parent_id,
+                        c.name,
+                        c.age,
+                        c.date_of_birth,
+                        c.gender,
+                        c.guardian_details,
+                        c.guardian_contact,
+                        c.relation,
+                        c.picture
+                    })
+                    .ToList();
+
+                return Request.CreateResponse(HttpStatusCode.OK, children);
+            }
+            catch (Exception ex)
+            {
+                var msg = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                return Request.CreateResponse(HttpStatusCode.InternalServerError, msg);
+            }
+        }
+
+        // Ek specific child ki detail (babysitter ke "View Child Profile" ke liye)
+        [HttpGet]
+        [Route("GetChildById")]
+        public HttpResponseMessage GetChildById(int childId)
+        {
+            try
+            {
+                var child = db.Children
+                    .Where(c => c.child_id == childId)
+                    .Select(c => new
+                    {
+                        c.child_id,
+                        c.parent_id,
+                        c.name,
+                        c.age,
+                        c.date_of_birth,
+                        c.gender,
+                        c.guardian_details,
+                        c.guardian_contact,
+                        c.relation,
+                        c.picture,
+                        parent_name = db.Parents.Where(p => p.parent_id == c.parent_id).Select(p => p.full_name).FirstOrDefault(),
+                        parent_phone = db.Parents.Where(p => p.parent_id == c.parent_id).Select(p => p.phone_no).FirstOrDefault()
+                    })
+                    .FirstOrDefault();
+
+                if (child == null)
+                    return Request.CreateResponse(HttpStatusCode.NotFound, "Child not found");
+
+                return Request.CreateResponse(HttpStatusCode.OK, child);
+            }
+            catch (Exception ex)
+            {
+                var msg = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                return Request.CreateResponse(HttpStatusCode.InternalServerError, msg);
+            }
+        }
+
+
+
+
+
+
+
+
 
 
 
@@ -315,53 +444,6 @@ namespace Final_year_1_project_Api.Controllers
 
 
 
-        //        [HttpGet]
-        //        [Route("SearchBabysitters")]
-        //        public IHttpActionResult SearchBabysitters(
-        //    string city,
-        //    string availabilityType,
-        //    DateTime startDate,
-        //    DateTime endDate,
-        //    string days,
-        //    TimeSpan startTime,
-        //    TimeSpan endTime,
-        //    int rating = 0
-        //)
-        //        {
-        //            var sitters = db.Babysitters
-        //                .Where(b => b.city.ToLower() == city.ToLower())
-
-        //                // 🔥 REAL MATCHING LOGIC
-        //                .Where(b => b.Schedules.Any(s =>
-        //                    s.date >= startDate &&
-        //                    s.date <= endDate &&
-        //                    s.time >= startTime &&
-        //                    s.time <= endTime
-        //                ))
-
-        //                .Select(b => new
-        //                { b.city, b.availabilityT
-        //                    b.babysitter_id,
-        //                    b.full_name,
-        //                    b.charges,
-        //                    b.experience,
-        //                    b.picture,
-
-        //                    Rating = db.Ratings
-        //                        .Where(r => r.babysitter_id == b.babysitter_id)
-        //                        .Average(r => (decimal?)r.rating1) ?? 0
-        //                })
-        //                .ToList();
-
-        //            // Rating filter
-        //            if (rating > 0)
-        //            {
-        //                sitters = sitters.Where(s => s.Rating >= rating).ToList();
-        //            }
-
-        //            return Ok(sitters);
-        //        }
-        //    }
 
 
 
@@ -370,56 +452,6 @@ namespace Final_year_1_project_Api.Controllers
 
 
 
-
-        //    [HttpGet]
-        //    [Route("SearchBabysitters")]
-        //    public IHttpActionResult SearchBabysitters(
-        //string city,
-        //string availabilityType,
-        //DateTime startDate,
-        //DateTime endDate,
-        //string days,
-        //TimeSpan startTime,
-        //TimeSpan endTime,
-        //int rating = 0
-        //        )
-        //    {
-        //        var selectedDays = string.IsNullOrEmpty(days)
-        //            ? new List<string>()
-        //            : days.Split(',').ToList();
-
-        //        var sitters = db.Babysitters
-        //            .Where(b => b.city.ToLower() == city.ToLower())
-
-        //            // 🔥 REAL MATCHING WITH DAY + TIME
-        //            .Where(b => b.Schedules.Any(s =>
-        //                (selectedDays.Count == 0 || selectedDays.Contains(s.day)) &&
-        //                s.start_time <= startTime &&
-        //                s.end_time >= endTime
-        //            ))
-
-        //            .Select(b => new
-        //            {
-        //                b.babysitter_id,
-        //                b.full_name,
-        //                b.charges,
-        //                b.experience,
-        //                b.picture,
-
-        //                Rating = db.Ratings
-        //                    .Where(r => r.babysitter_id == b.babysitter_id)
-        //                    .Average(r => (decimal?)r.rating1) ?? 0
-        //            })
-        //            .ToList();
-
-        //        // ⭐ Rating filter
-        //        if (rating > 0)
-        //        {
-        //            sitters = sitters.Where(s => s.Rating >= rating).ToList();
-        //        }
-
-        //        return Ok(sitters);
-        //    }
 
 
         //        [HttpGet]
@@ -511,6 +543,300 @@ namespace Final_year_1_project_Api.Controllers
 
 
 
+
+
+
+
+
+
+
+
+        // Ye waali CORRECT HAI MAP USE KARNY SE PEHLE YE WAALI USE KAR RAHA THA
+
+
+        //    [HttpGet]
+        //    [Route("SearchBabysitters")]
+        //    public IHttpActionResult SearchBabysitters(
+        //string city,
+        //string availabilityType,
+        //DateTime startDate,
+        //DateTime endDate,
+        //string days,
+        //TimeSpan startTime,
+        //TimeSpan endTime,
+        //int rating = 0)
+        //    {
+        //        try
+        //        {
+        //            var selectedDays = string.IsNullOrEmpty(days)
+        //                ? new List<string>()
+        //                : days.Split(',').ToList();
+
+        //            // 🔥 Day of week from startDate
+        //            string targetDayFull = startDate.DayOfWeek.ToString(); // "Monday"
+        //            string targetDayShort = startDate.ToString("ddd"); // "Mon"
+
+        //            // 🔥 Base query: filter by city
+        //            var query = db.Babysitters.Where(b => b.city.ToLower() == city.ToLower());
+
+        //            // 🔥 Apply schedule matching
+        //            if (availabilityType == "oneDay")
+        //            {
+        //                // Sirf ek specific day check karo
+        //                query = query.Where(b => b.Schedules.Any(s =>
+        //                    (s.day == targetDayFull || s.day == targetDayShort) &&  // Dono formats check karo
+        //                    s.start_time <= startTime &&
+        //                    s.end_time >= endTime
+        //                ));
+        //            }
+        //            else if (availabilityType == "repeat")
+        //            {
+        //                if (selectedDays.Any())
+        //                {
+        //                    query = query.Where(b => b.Schedules.Any(s =>
+        //                        selectedDays.Contains(s.day) &&
+        //                        s.start_time <= startTime &&
+        //                        s.end_time >= endTime
+        //                    ));
+        //                }
+        //            }
+
+        //            // 🔹 Get results with rating
+        //            var sitters = query
+        //                .Select(b => new
+        //                {
+        //                    b.babysitter_id,
+        //                    b.full_name,
+        //                    b.charges,
+        //                    b.experience,
+        //                    b.picture,
+        //                    b.city,
+        //                    b.phone_no,
+        //                    b.gender,
+        //                    b.age,
+        //                    AvgRating = db.Ratings
+        //                        .Where(r => r.babysitter_id == b.babysitter_id)
+        //                        .Average(r => (decimal?)r.rating1) ?? 0
+        //                })
+        //                .ToList();
+
+        //            // 🔹 Apply rating filter
+        //            if (rating > 0)
+        //            {
+        //                sitters = sitters.Where(s => s.AvgRating >= rating).ToList();
+        //            }
+
+        //            // 🔥 Agar ab bhi result nahi aata to saare babysitters without schedule match dikhao
+        //            if (sitters.Count == 0 && rating == 0)
+        //            {
+        //                // Fallback: Sirf city ke basis pe babysitters dikhao
+        //                var fallbackSitters = db.Babysitters
+        //                    .Where(b => b.city.ToLower() == city.ToLower())
+        //                    .Select(b => new
+        //                    {
+        //                        b.babysitter_id,
+        //                        b.full_name,
+        //                        b.charges,
+        //                        b.experience,
+        //                        b.picture,
+        //                        b.city,
+        //                        b.phone_no,
+        //                        b.gender,
+        //                        b.age,
+        //                        AvgRating = db.Ratings
+        //                            .Where(r => r.babysitter_id == b.babysitter_id)
+        //                            .Average(r => (decimal?)r.rating1) ?? 0,
+        //                        Message = "Schedule not found, showing all babysitters"
+        //                    })
+        //                    .ToList();
+
+        //                return Ok(fallbackSitters);
+        //            }
+
+        //            return Ok(sitters);
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //            return InternalServerError(ex);
+        //        }
+        //    }
+        //http://192.168.100.16:5001/api/Auth/SearchBabysitters?city=Rawalpindi&availabilityType=oneDay&startDate=2026-05-10&endDate=2026-05-10&days=&startTime=09:00:00&endTime=17:00:00&rating=0
+        //http://192.168.100.16:5001/api/Auth/SearchBabysitters?city=Karachi&availabilityType=oneDay&startDate=2026-05-4&endDate=2026-05-4&days=&startTime=08:00:00.0000000&endTime=10:00:00.0000000&rating=0
+
+
+
+
+
+
+
+
+
+        // ye MAP wala hai code 
+
+        //    [HttpGet]
+        //    [Route("SearchBabysitters")]
+        //    public IHttpActionResult SearchBabysitters(
+        //string city,
+        //string availabilityType,
+        //DateTime startDate,
+        //DateTime endDate,
+        //string days,
+        //TimeSpan startTime,
+        //TimeSpan endTime,
+        //int rating = 0,
+        //double? parentLat = null,     // 🔥 NEW
+        //double? parentLng = null)     // 🔥 NEW
+        //    {
+        //        try
+        //        {
+        //            var selectedDays = string.IsNullOrEmpty(days)
+        //                ? new List<string>()
+        //                : days.Split(',').ToList();
+
+        //            string targetDayFull = startDate.DayOfWeek.ToString();
+        //            string targetDayShort = startDate.ToString("ddd");
+
+        //            var query = db.Babysitters.Where(b => b.city.ToLower() == city.ToLower());
+
+        //            if (availabilityType == "oneDay")
+        //            {
+        //                query = query.Where(b => b.Schedules.Any(s =>
+        //                    (s.day == targetDayFull || s.day == targetDayShort) &&
+        //                    s.start_time <= startTime &&
+        //                    s.end_time >= endTime
+        //                ));
+        //            }
+        //            else if (availabilityType == "repeat")
+        //            {
+        //                if (selectedDays.Any())
+        //                {
+        //                    query = query.Where(b => b.Schedules.Any(s =>
+        //                        selectedDays.Contains(s.day) &&
+        //                        s.start_time <= startTime &&
+        //                        s.end_time >= endTime
+        //                    ));
+        //                }
+        //            }
+
+        //            var sitters = query
+        //                .Select(b => new
+        //                {
+        //                    b.babysitter_id,
+        //                    b.full_name,
+        //                    b.charges,
+        //                    b.experience,
+        //                    b.picture,
+        //                    b.city,
+        //                    b.phone_no,
+        //                    b.gender,
+        //                    b.age,
+        //                    b.latitude,      // 🔥 NEW
+        //                    b.longitude,     // 🔥 NEW
+        //                    b.radius_km,     // 🔥 NEW
+        //                    AvgRating = db.Ratings
+        //                        .Where(r => r.babysitter_id == b.babysitter_id)
+        //                        .Average(r => (decimal?)r.rating1) ?? 0
+        //                })
+        //                .ToList();
+
+        //            if (rating > 0)
+        //            {
+        //                sitters = sitters.Where(s => s.AvgRating >= rating).ToList();
+        //            }
+
+        //            // 🔥 NEW: agar parent ne apni location bheji hai, to sirf un babysitters ko dikhao
+        //            // jinki set ki hui radius parent ki location ko cover karti hai
+        //            if (parentLat.HasValue && parentLng.HasValue)
+        //            {
+        //                var withDistance = sitters
+        //                    .Where(s => s.latitude.HasValue && s.longitude.HasValue && s.radius_km.HasValue)
+        //                    .Select(s => new
+        //                    {
+        //                        s.babysitter_id,
+        //                        s.full_name,
+        //                        s.charges,
+        //                        s.experience,
+        //                        s.picture,
+        //                        s.city,
+        //                        s.phone_no,
+        //                        s.gender,
+        //                        s.age,
+        //                        s.AvgRating,
+        //                        distance_km = CalculateDistanceKm(parentLat.Value, parentLng.Value, s.latitude.Value, s.longitude.Value),
+        //                        radius_km = s.radius_km.Value
+        //                    })
+        //                    .Where(s => s.distance_km <= s.radius_km)
+        //                    .OrderBy(s => s.distance_km)
+        //                    .ToList();
+
+        //                return Ok(withDistance);
+        //            }
+
+        //            // 🔹 purana fallback (location na bheji ho tab)
+        //            if (sitters.Count == 0 && rating == 0)
+        //            {
+        //                var fallbackSitters = db.Babysitters
+        //                    .Where(b => b.city.ToLower() == city.ToLower())
+        //                    .Select(b => new
+        //                    {
+        //                        b.babysitter_id,
+        //                        b.full_name,
+        //                        b.charges,
+        //                        b.experience,
+        //                        b.picture,
+        //                        b.city,
+        //                        b.phone_no,
+        //                        b.gender,
+        //                        b.age,
+        //                        AvgRating = db.Ratings
+        //                            .Where(r => r.babysitter_id == b.babysitter_id)
+        //                            .Average(r => (decimal?)r.rating1) ?? 0,
+        //                        Message = "Schedule not found, showing all babysitters"
+        //                    })
+        //                    .ToList();
+
+        //                return Ok(fallbackSitters);
+        //            }
+
+        //            return Ok(sitters);
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //            return InternalServerError(ex);
+        //        }
+        //    }
+
+        //    // 🔥 NEW: Haversine formula — do GPS points ke beech ka distance km mein
+        //    private double CalculateDistanceKm(double lat1, double lon1, double lat2, double lon2)
+        //    {
+        //        var R = 6371.0; // Earth radius in km
+        //        var dLat = (lat2 - lat1) * Math.PI / 180.0;
+        //        var dLon = (lon2 - lon1) * Math.PI / 180.0;
+        //        var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
+        //                Math.Cos(lat1 * Math.PI / 180.0) * Math.Cos(lat2 * Math.PI / 180.0) *
+        //                Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
+        //        var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+        //        return R * c;
+        //    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        // hey
         [HttpGet]
         [Route("SearchBabysitters")]
         public IHttpActionResult SearchBabysitters(
@@ -521,31 +847,69 @@ namespace Final_year_1_project_Api.Controllers
     string days,
     TimeSpan startTime,
     TimeSpan endTime,
-    int rating = 0)
+    int rating = 0,
+    double? parentLat = null,
+       
+    double? parentLng = null,
+       int? parentId = null) // ye is lie taa k jis babysitter ki job start ho wo sirf usi parent ko nazar aye jis se job start ha
+
+
         {
             try
             {
+                JobHelper.CloseExpiredJobs(db); //jitny duration ki job ho utny time baad automatically job end ho jaye
+
                 var selectedDays = string.IsNullOrEmpty(days)
                     ? new List<string>()
                     : days.Split(',').ToList();
 
-                // 🔥 Day of week from startDate
-                string targetDayFull = startDate.DayOfWeek.ToString(); // "Monday"
-                string targetDayShort = startDate.ToString("ddd"); // "Mon"
+                string targetDayFull = startDate.DayOfWeek.ToString();
+                string targetDayShort = startDate.ToString("ddd");
 
-                // 🔥 Base query: filter by city
-                var query = db.Babysitters.Where(b => b.city.ToLower() == city.ToLower());
+                // 🔥 FIX: agar parent location se search kar raha hai, city-text filter mat lagao —
+                // sirf distance+radius pe rely karo. Warna purana city-based filter chalao.
+                //IQueryable<Babysitter> query;
 
-                // 🔥 Apply schedule matching
+                //if (parentLat.HasValue && parentLng.HasValue)
+                //{
+                //    query = db.Babysitters.AsQueryable();
+                //}
+                //else
+                //{
+                //    query = db.Babysitters.Where(b => b.city.ToLower() == city.ToLower());
+                //}
+
+
+
+                IQueryable<Babysitter> query = db.Babysitters.AsQueryable();
+
+                if (!string.IsNullOrEmpty(city))
+                {
+                    query = query.Where(b => b.city.ToLower() == city.ToLower());
+                }
+
+
+
+
+                // 🔥 NEW: jis babysitter ki job abhi chal rahi hai wo doosre parents ko na dikhe
+                int currentParentId = parentId ?? 0;
+                query = query.Where(b => !db.Hires.Any(h =>
+                    h.babysitter_id == b.babysitter_id &&
+                    h.status == "InProgress" &&
+                    h.parent_id != currentParentId));
+
+
                 if (availabilityType == "oneDay")
                 {
-                    // Sirf ek specific day check karo
                     query = query.Where(b => b.Schedules.Any(s =>
-                        (s.day == targetDayFull || s.day == targetDayShort) &&  // Dono formats check karo
+                        (s.day == targetDayFull || s.day == targetDayShort) &&
                         s.start_time <= startTime &&
                         s.end_time >= endTime
                     ));
                 }
+
+
+
                 else if (availabilityType == "repeat")
                 {
                     if (selectedDays.Any())
@@ -558,7 +922,6 @@ namespace Final_year_1_project_Api.Controllers
                     }
                 }
 
-                // 🔹 Get results with rating
                 var sitters = query
                     .Select(b => new
                     {
@@ -571,26 +934,64 @@ namespace Final_year_1_project_Api.Controllers
                         b.phone_no,
                         b.gender,
                         b.age,
+                        b.latitude,
+                        b.longitude,
+                        b.radius_km,
                         AvgRating = db.Ratings
                             .Where(r => r.babysitter_id == b.babysitter_id)
                             .Average(r => (decimal?)r.rating1) ?? 0
                     })
                     .ToList();
 
-                // 🔹 Apply rating filter
                 if (rating > 0)
                 {
                     sitters = sitters.Where(s => s.AvgRating >= rating).ToList();
                 }
 
-                // 🔥 Agar ab bhi result nahi aata to saare babysitters without schedule match dikhao
-                if (sitters.Count == 0 && rating == 0)
+                if (parentLat.HasValue && parentLng.HasValue)
                 {
-                    // Fallback: Sirf city ke basis pe babysitters dikhao
-                    var fallbackSitters = db.Babysitters
-                        .Where(b => b.city.ToLower() == city.ToLower())
-                        .Select(b => new
+                    var withDistance = sitters
+                        .Where(s => s.latitude.HasValue && s.longitude.HasValue && s.radius_km.HasValue)
+                        .Select(s => new
                         {
+                            s.babysitter_id,
+                            s.full_name,
+                            s.charges,
+                            s.experience,
+                            s.picture,
+                            s.city,
+                            s.phone_no,
+                            s.gender,
+                            s.age,
+                            s.AvgRating,
+                            distance_km = CalculateDistanceKm(parentLat.Value, parentLng.Value, s.latitude.Value, s.longitude.Value),
+                            radius_km = s.radius_km.Value
+                        })
+                        .Where(s => s.distance_km <= s.radius_km)
+                        .OrderBy(s => s.distance_km)
+                        .ToList();
+
+                    return Ok(withDistance);
+                }
+
+
+                if (sitters.Count == 0 && rating == 0 && !string.IsNullOrEmpty(city))
+                {
+                    //var fallbackSitters = db.Babysitters
+                    //    .Where(b => b.city.ToLower() == city.ToLower())
+                    //    .Select(b => new
+                    //    {
+
+
+                    // ye is lie jin babysitter ki job start hai jo busy hain wo kisi aur parent ko nazar na ayen
+                    var fallbackSitters = db.Babysitters
+                   .Where(b => b.city.ToLower() == city.ToLower())
+                   .Where(b => !db.Hires.Any(h =>
+                   h.babysitter_id == b.babysitter_id &&
+                   h.status == "InProgress" &&
+                   h.parent_id != currentParentId))
+                   .Select(b => new
+                   {
                             b.babysitter_id,
                             b.full_name,
                             b.charges,
@@ -600,9 +1001,7 @@ namespace Final_year_1_project_Api.Controllers
                             b.phone_no,
                             b.gender,
                             b.age,
-                            AvgRating = db.Ratings
-                                .Where(r => r.babysitter_id == b.babysitter_id)
-                                .Average(r => (decimal?)r.rating1) ?? 0,
+                            AvgRating = db.Ratings.Where(r => r.babysitter_id == b.babysitter_id).Average(r => (decimal?)r.rating1) ?? 0,
                             Message = "Schedule not found, showing all babysitters"
                         })
                         .ToList();
@@ -617,221 +1016,23 @@ namespace Final_year_1_project_Api.Controllers
                 return InternalServerError(ex);
             }
         }
-        //http://192.168.100.16:5001/api/Auth/SearchBabysitters?city=Rawalpindi&availabilityType=oneDay&startDate=2026-05-10&endDate=2026-05-10&days=&startTime=09:00:00&endTime=17:00:00&rating=0
-        //http://192.168.100.16:5001/api/Auth/SearchBabysitters?city=Karachi&availabilityType=oneDay&startDate=2026-05-4&endDate=2026-05-4&days=&startTime=08:00:00.0000000&endTime=10:00:00.0000000&rating=0
 
-        //[HttpPost]
-        //[Route("SetAvailability")]
-        //public IHttpActionResult SetAvailability(SetAvailabiltyModel model)
-        //{
-        //    try
-        //    {
-        //        foreach (var slot in model.slots)
-        //        {
-        //            var schedule = new Schedule
-        //            {
-        //                babysitter_id = model.babysitter_id,
-        //                day = slot.day,
-        //                start_time = TimeSpan.Parse(slot.start_time),
-        //                end_time = TimeSpan.Parse(slot.end_time)
-        //            };
-
-        //            db.Schedules.Add(schedule);
-        //        }
-
-        //        db.SaveChanges();
-
-        //        return Ok("Saved Successfully");
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return BadRequest(ex.Message);
-        //    }
-        //}
+        // 🔥 Haversine formula — do GPS points ke beech ka distance km mein
+        private double CalculateDistanceKm(double lat1, double lon1, double lat2, double lon2)
+        {
+            var R = 6371.0; // Earth radius in km
+            var dLat = (lat2 - lat1) * Math.PI / 180.0;
+            var dLon = (lon2 - lon1) * Math.PI / 180.0;
+            var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
+                    Math.Cos(lat1 * Math.PI / 180.0) * Math.Cos(lat2 * Math.PI / 180.0) *
+                    Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
+            var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+            return R * c;
+        }
 
 
+        //http://192.168.100.16:5001/api/Auth/SearchBabysitters?city=&availabilityType=oneDay&startDate=2026-09-23&endDate=2026-09-23&days=&startTime=16:00:00&endTime=18:00:00&rating=0&parentLat=33.6844&parentLng=73.0479
 
-        //[HttpPost]
-        //[Route("SetAvailability")]
-        //public IHttpActionResult SetAvailability(SetAvailabiltyModel model)
-        //{
-        //    try
-        //    {
-        //        // 🔥 1. Pehle babysitter ki city update karo
-        //        var babysitter = db.Babysitters.Find(model.babysitter_id);
-        //        if (babysitter != null && !string.IsNullOrEmpty(model.city))
-        //        {
-        //            babysitter.city = model.city;
-        //        }
-
-        //        // 🔥 2. Purani availability delete karo (optional - agar replace karna hai to)
-        //        var existingSchedules = db.Schedules
-        //            .Where(s => s.babysitter_id == model.babysitter_id)
-        //            .ToList();
-
-        //        db.Schedules.RemoveRange(existingSchedules);
-
-        //        // 🔥 3. Nai availability insert karo
-        //        foreach (var slot in model.slots)
-        //        {
-        //            // 🔥 Check duplicate (agar remove nahi karna to)
-        //            bool exists = db.Schedules.Any(s =>
-        //                s.babysitter_id == model.babysitter_id &&
-        //                s.day == slot.day &&
-        //                s.start_time == TimeSpan.Parse(slot.start_time) &&
-        //                s.end_time == TimeSpan.Parse(slot.end_time));
-
-        //            if (!exists)
-        //            {
-        //                var schedule = new Schedule
-        //                {
-        //                    babysitter_id = model.babysitter_id,
-        //                    day = slot.day,
-        //                    start_time = TimeSpan.Parse(slot.start_time),
-        //                    end_time = TimeSpan.Parse(slot.end_time)
-        //                };
-        //                db.Schedules.Add(schedule);
-        //            }
-        //        }
-
-        //        db.SaveChanges();
-        //        return Ok(new { message = "Availability Saved Successfully", city = model.city });
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return BadRequest(ex.Message);
-        //    }
-        //}
-
-
-
-
-
-
-
-
-
-        //[HttpPost]
-        //[Route("SetAvailability")]
-        //public IHttpActionResult SetAvailability(SetAvailabiltyModel model)
-        //{
-        //    try
-        //    {
-        //        // 🔥 1. Pehle babysitter ki city update karo
-        //        var babysitter = db.Babysitters.Find(model.babysitter_id);
-        //        if (babysitter != null && !string.IsNullOrEmpty(model.city))
-        //        {
-        //            babysitter.city = model.city;
-        //        }
-
-        //        // 🔥 2. Purani availability delete karo (Entity Framework .NET Framework style)
-        //        var existingSchedules = db.Schedules
-        //            .Where(s => s.babysitter_id == model.babysitter_id)
-        //            .ToList();
-
-        //        // 🔥 FOR .NET FRAMEWORK: Loop se delete karo
-        //        foreach (var schedule in existingSchedules)
-        //        {
-        //            db.Schedules.Remove(schedule);  // RemoveRange ki jagah Remove use karo
-        //        }
-
-        //        // 🔥 3. Nai availability insert karo
-        //        foreach (var slot in model.slots)
-        //        {
-        //            // 🔥 Check duplicate (agar already exist karta hai to skip karo)
-        //            bool exists = db.Schedules.Any(s =>
-        //                s.babysitter_id == model.babysitter_id &&
-        //                s.day == slot.day &&
-        //                s.start_time == TimeSpan.Parse(slot.start_time) &&
-        //                s.end_time == TimeSpan.Parse(slot.end_time));
-
-        //            if (!exists)
-        //            {
-        //                var schedule = new Schedule
-        //                {
-        //                    babysitter_id = model.babysitter_id,
-        //                    day = slot.day,
-        //                    start_time = TimeSpan.Parse(slot.start_time),
-        //                    end_time = TimeSpan.Parse(slot.end_time)
-        //                };
-        //                db.Schedules.Add(schedule);
-        //            }
-        //        }
-
-        //        db.SaveChanges();
-        //        return Ok(new { message = "Availability Saved Successfully", city = model.city });
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return BadRequest(ex.Message);
-        //    }
-        //}
-
-
-
-
-
-
-
-
-        //[HttpPost]
-        //[Route("SetAvailability")]
-        //public IHttpActionResult SetAvailability(SetAvailabiltyModel model)
-        //{
-        //    try
-        //    {
-        //        // 🔥 1. Pehle babysitter ki city update karo
-        //        var babysitter = db.Babysitters.Find(model.babysitter_id);
-        //        if (babysitter != null && !string.IsNullOrEmpty(model.city))
-        //        {
-        //            babysitter.city = model.city;
-        //        }
-
-        //        // 🔥 2. Purani availability delete karo
-        //        var existingSchedules = db.Schedules
-        //            .Where(s => s.babysitter_id == model.babysitter_id)
-        //            .ToList();
-
-        //        foreach (var schedule in existingSchedules)
-        //        {
-        //            db.Schedules.Remove(schedule);
-        //        }
-
-        //        // 🔥 3. Nai availability insert karo
-        //        foreach (var slot in model.slots)
-        //        {
-        //            // 🔥 IMPORTANT: Pehle C# mein TimeSpan parse karo
-        //            TimeSpan start = TimeSpan.Parse(slot.start_time);
-        //            TimeSpan end = TimeSpan.Parse(slot.end_time);
-
-        //            // 🔥 Check duplicate (ab parse kiye huye values use karo)
-        //            bool exists = db.Schedules.Any(s =>
-        //                s.babysitter_id == model.babysitter_id &&
-        //                s.day == slot.day &&
-        //                s.start_time == start &&  // ✅ Parse kiya hua value
-        //                s.end_time == end);       // ✅ Parse kiya hua value
-
-        //            if (!exists)
-        //            {
-        //                var schedule = new Schedule
-        //                {
-        //                    babysitter_id = model.babysitter_id,
-        //                    day = slot.day,
-        //                    start_time = start,   // ✅ TimeSpan value
-        //                    end_time = end        // ✅ TimeSpan value
-        //                };
-        //                db.Schedules.Add(schedule);
-        //            }
-        //        }
-
-        //        db.SaveChanges();
-        //        return Ok(new { message = "Availability Saved Successfully", city = model.city });
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return BadRequest(ex.Message);
-        //    }
-        //}
 
 
         // check data for post man
@@ -973,6 +1174,180 @@ namespace Final_year_1_project_Api.Controllers
 
 
 
+
+
+
+
+
+
+        // ye WAALI SAI CHAL RAHI THI  MAP Use karny se pehle ye usse kar rha tha.
+
+        //    [HttpPost]
+        //    [Route("SetAvailability")]
+        //    public IHttpActionResult SetAvailability(SetAvailabiltyModel model)
+        //    {
+        //        try
+        //        {
+        //            // 🔥 ========== VALIDATIONS (TOP PE) ==========
+
+        //            // 1. Check if model is null
+        //            if (model == null)
+        //            {
+        //                return BadRequest("Model is null. Please send valid data.");
+        //            }
+
+        //            // 2. Check if babysitter_id is valid
+        //            if (model.babysitter_id <= 0)
+        //            {
+        //                return BadRequest("Invalid babysitter ID. Please login again.");
+        //            }
+
+        //            // 3. Check if city is provided
+        //            if (string.IsNullOrEmpty(model.city))
+        //            {
+        //                return BadRequest("City is required. Please enter your city.");
+        //            }
+
+        //            // 4. Check if slots are provided
+        //            if (model.slots == null || model.slots.Count == 0)
+        //            {
+        //                return BadRequest("Slots are missing. Please select at least one time slot.");
+        //            }
+
+        //            // 🔥 ========== LOGGING ==========
+        //            System.Diagnostics.Debug.WriteLine($"===== SET AVAILABILITY START =====");
+        //            System.Diagnostics.Debug.WriteLine($"Babysitter ID: {model.babysitter_id}");
+        //            System.Diagnostics.Debug.WriteLine($"City: {model.city}");
+        //            System.Diagnostics.Debug.WriteLine($"Slots Count: {model.slots.Count}");
+
+        //            // 🔥 ========== 1. UPDATE BABYSITTER CITY ==========
+        //            var babysitter = db.Babysitters.Find(model.babysitter_id);
+        //            if (babysitter == null)
+        //            {
+        //                return BadRequest($"Babysitter with ID {model.babysitter_id} not found.");
+        //            }
+
+        //            if (!string.IsNullOrEmpty(model.city))
+        //            {
+        //                babysitter.city = model.city;
+        //                System.Diagnostics.Debug.WriteLine("✅ City updated in babysitter table");
+        //            }
+
+        //            // 🔥 ========== 2. DELETE OLD AVAILABILITY ==========
+        //            var existingSchedules = db.Schedules
+        //                .Where(s => s.babysitter_id == model.babysitter_id)
+        //                .ToList();
+
+        //            System.Diagnostics.Debug.WriteLine($"Existing schedules to delete: {existingSchedules.Count}");
+
+        //            foreach (var schedule in existingSchedules)
+        //            {
+        //                db.Schedules.Remove(schedule);
+        //            }
+        //            System.Diagnostics.Debug.WriteLine("✅ Old schedules deleted");
+
+        //            // 🔥 ========== 3. INSERT NEW AVAILABILITY ==========
+        //            int insertedCount = 0;
+        //            List<string> errors = new List<string>();
+
+        //            foreach (var slot in model.slots)
+        //            {
+        //                try
+        //                {
+        //                    // Validate slot
+        //                    if (string.IsNullOrEmpty(slot.day))
+        //                    {
+        //                        errors.Add($"Slot has no day: {slot.start_time}-{slot.end_time}");
+        //                        continue;
+        //                    }
+
+        //                    if (string.IsNullOrEmpty(slot.start_time) || string.IsNullOrEmpty(slot.end_time))
+        //                    {
+        //                        errors.Add($"Slot {slot.day} has invalid time: start={slot.start_time}, end={slot.end_time}");
+        //                        continue;
+        //                    }
+
+        //                    System.Diagnostics.Debug.WriteLine($"Processing slot: Day={slot.day}, Start={slot.start_time}, End={slot.end_time}");
+
+        //                    // Parse TimeSpan
+        //                    TimeSpan start = TimeSpan.Parse(slot.start_time);
+        //                    TimeSpan end = TimeSpan.Parse(slot.end_time);
+
+        //                    // Check duplicate (though we already deleted old, still check)
+        //                    bool exists = db.Schedules.Any(s =>
+        //                        s.babysitter_id == model.babysitter_id &&
+        //                        s.day == slot.day &&
+        //                        s.start_time == start &&
+        //                        s.end_time == end);
+
+        //                    if (!exists)
+        //                    {
+        //                        var schedule = new Schedule
+        //                        {
+        //                            babysitter_id = model.babysitter_id,
+        //                            day = slot.day,
+        //                            start_time = start,
+        //                            end_time = end
+        //                        };
+        //                        db.Schedules.Add(schedule);
+        //                        insertedCount++;
+        //                        System.Diagnostics.Debug.WriteLine($"✅ Slot added: {slot.day} {slot.start_time}-{slot.end_time}");
+        //                    }
+        //                    else
+        //                    {
+        //                        System.Diagnostics.Debug.WriteLine($"⚠️ Slot already exists (skipped): {slot.day}");
+        //                    }
+        //                }
+        //                catch (Exception slotEx)
+        //                {
+        //                    errors.Add($"Error processing slot {slot.day}: {slotEx.Message}");
+        //                    System.Diagnostics.Debug.WriteLine($"❌ Slot error: {slotEx.Message}");
+        //                }
+        //            }
+
+        //            System.Diagnostics.Debug.WriteLine($"Total inserted: {insertedCount}");
+
+        //            // 🔥 ========== 4. SAVE CHANGES ==========
+        //            int saveResult = db.SaveChanges();
+        //            System.Diagnostics.Debug.WriteLine($"SaveChanges result: {saveResult} rows affected");
+
+        //            // 🔥 ========== 5. RETURN RESPONSE ==========
+        //            if (errors.Count > 0)
+        //            {
+        //                return Ok(new
+        //                {
+        //                    message = "Availability saved with some warnings",
+        //                    city = model.city,
+        //                    insertedCount = insertedCount,
+        //                    saveResult = saveResult,
+        //                    warnings = errors
+        //                });
+        //            }
+
+        //            return Ok(new
+        //            {
+        //                message = "Availability Saved Successfully ✅",
+        //                city = model.city,
+        //                insertedCount = insertedCount,
+        //                saveResult = saveResult
+        //            });
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //            System.Diagnostics.Debug.WriteLine($"❌ ERROR: {ex.Message}");
+        //            if (ex.InnerException != null)
+        //                System.Diagnostics.Debug.WriteLine($"❌ Inner: {ex.InnerException.Message}");
+
+        //            return BadRequest($"Error: {ex.Message}");
+        //        }
+        //    }
+        //}
+
+
+
+        //}
+
+
         [HttpPost]
         [Route("SetAvailability")]
         public IHttpActionResult SetAvailability(SetAvailabiltyModel model)
@@ -980,26 +1355,24 @@ namespace Final_year_1_project_Api.Controllers
             try
             {
                 // 🔥 ========== VALIDATIONS (TOP PE) ==========
-
-                // 1. Check if model is null
                 if (model == null)
+
+
+
                 {
                     return BadRequest("Model is null. Please send valid data.");
                 }
 
-                // 2. Check if babysitter_id is valid
                 if (model.babysitter_id <= 0)
                 {
                     return BadRequest("Invalid babysitter ID. Please login again.");
                 }
 
-                // 3. Check if city is provided
                 if (string.IsNullOrEmpty(model.city))
                 {
                     return BadRequest("City is required. Please enter your city.");
                 }
 
-                // 4. Check if slots are provided
                 if (model.slots == null || model.slots.Count == 0)
                 {
                     return BadRequest("Slots are missing. Please select at least one time slot.");
@@ -1009,9 +1382,10 @@ namespace Final_year_1_project_Api.Controllers
                 System.Diagnostics.Debug.WriteLine($"===== SET AVAILABILITY START =====");
                 System.Diagnostics.Debug.WriteLine($"Babysitter ID: {model.babysitter_id}");
                 System.Diagnostics.Debug.WriteLine($"City: {model.city}");
+                System.Diagnostics.Debug.WriteLine($"Latitude: {model.latitude}, Longitude: {model.longitude}, Radius: {model.radius_km}");
                 System.Diagnostics.Debug.WriteLine($"Slots Count: {model.slots.Count}");
 
-                // 🔥 ========== 1. UPDATE BABYSITTER CITY ==========
+                // 🔥 ========== 1. UPDATE BABYSITTER CITY + LOCATION ==========
                 var babysitter = db.Babysitters.Find(model.babysitter_id);
                 if (babysitter == null)
                 {
@@ -1023,6 +1397,12 @@ namespace Final_year_1_project_Api.Controllers
                     babysitter.city = model.city;
                     System.Diagnostics.Debug.WriteLine("✅ City updated in babysitter table");
                 }
+
+                // 🔥 NEW: save location + radius
+                babysitter.latitude = model.latitude;
+                babysitter.longitude = model.longitude;
+                babysitter.radius_km = model.radius_km;
+                System.Diagnostics.Debug.WriteLine("✅ Location + radius updated in babysitter table");
 
                 // 🔥 ========== 2. DELETE OLD AVAILABILITY ==========
                 var existingSchedules = db.Schedules
@@ -1045,7 +1425,6 @@ namespace Final_year_1_project_Api.Controllers
                 {
                     try
                     {
-                        // Validate slot
                         if (string.IsNullOrEmpty(slot.day))
                         {
                             errors.Add($"Slot has no day: {slot.start_time}-{slot.end_time}");
@@ -1060,11 +1439,9 @@ namespace Final_year_1_project_Api.Controllers
 
                         System.Diagnostics.Debug.WriteLine($"Processing slot: Day={slot.day}, Start={slot.start_time}, End={slot.end_time}");
 
-                        // Parse TimeSpan
                         TimeSpan start = TimeSpan.Parse(slot.start_time);
                         TimeSpan end = TimeSpan.Parse(slot.end_time);
 
-                        // Check duplicate (though we already deleted old, still check)
                         bool exists = db.Schedules.Any(s =>
                             s.babysitter_id == model.babysitter_id &&
                             s.day == slot.day &&
@@ -1074,6 +1451,7 @@ namespace Final_year_1_project_Api.Controllers
                         if (!exists)
                         {
                             var schedule = new Schedule
+
                             {
                                 babysitter_id = model.babysitter_id,
                                 day = slot.day,
@@ -1109,6 +1487,9 @@ namespace Final_year_1_project_Api.Controllers
                     {
                         message = "Availability saved with some warnings",
                         city = model.city,
+                        latitude = model.latitude,
+                        longitude = model.longitude,
+                        radius_km = model.radius_km,
                         insertedCount = insertedCount,
                         saveResult = saveResult,
                         warnings = errors
@@ -1119,6 +1500,9 @@ namespace Final_year_1_project_Api.Controllers
                 {
                     message = "Availability Saved Successfully ✅",
                     city = model.city,
+                    latitude = model.latitude,
+                    longitude = model.longitude,
+                    radius_km = model.radius_km,
                     insertedCount = insertedCount,
                     saveResult = saveResult
                 });
@@ -1132,14 +1516,133 @@ namespace Final_year_1_project_Api.Controllers
                 return BadRequest($"Error: {ex.Message}");
             }
         }
+
+
+
+
+
+
+
+
+
+        // Babysitter ki saved availability wapas lao (screen khulte hi) agar babysitter back jaa k wapis aye tou usy nazar aa rahi ho jo us ne pehle apni availability set ki thi
+        // GET /api/Auth/GetAvailability?babysitterId=3
+        [HttpGet]
+        [Route("GetAvailability")]
+        public IHttpActionResult GetAvailability(int babysitterId)
+        {
+            try
+            {
+                var babysitter = db.Babysitters.Find(babysitterId);
+                if (babysitter == null)
+                    return NotFound();
+
+                var slots = db.Schedules
+                    .Where(s => s.babysitter_id == babysitterId)
+                    .ToList()
+                    .Select(s => new
+                    {
+                        day = s.day,
+                        start_time = s.start_time.ToString(),   // "08:00:00"
+                        end_time = s.end_time.ToString()
+                    })
+                    .ToList();
+
+                return Ok(new
+                {
+                    city = babysitter.city,
+                    latitude = babysitter.latitude,
+                    longitude = babysitter.longitude,
+                    radius_km = babysitter.radius_km,
+                    slots = slots
+                });
+            }
+            catch (Exception ex)
+            {
+                return InternalServerError(ex);
+            }
+        }
+
+        // Reset: saare schedule slots database se delete
+        // POST /api/Auth/ClearAvailability?babysitterId=3
+        [HttpPost]
+        [Route("ClearAvailability")]
+        public IHttpActionResult ClearAvailability(int babysitterId)
+        {
+            try
+            {
+                var schedules = db.Schedules.Where(s => s.babysitter_id == babysitterId).ToList();
+
+                foreach (var s in schedules)
+                    db.Schedules.Remove(s);
+
+                db.SaveChanges();
+
+                return Ok(new { message = "Availability cleared", removed = schedules.Count });
+            }
+            catch (Exception ex)
+            {
+                return InternalServerError(ex);
+            }
+        }
+
+
+
+
+
+
+
+
+        // Babysitter ko apni profile sai nazar aaye
+
+
+
+        [HttpGet]
+        [Route("GetBabysitterProfile")]
+        public HttpResponseMessage GetBabysitterProfile(int babysitterId)
+        {
+            try
+            {
+                var sitter = db.Babysitters
+                    .Where(b => b.babysitter_id == babysitterId)
+                    .Select(b => new
+                    {
+                        b.babysitter_id,
+                        b.full_name,
+                        b.email,
+                        b.phone_no,
+                        b.cnic,
+                        b.gender,
+                        b.age,
+                        b.city,
+                        b.address,
+                        b.experience,
+                        b.min_child_age,
+                        b.max_child_age,
+                        b.charges,
+                        b.picture,
+                        AvgRating = db.Ratings
+                            .Where(r => r.babysitter_id == b.babysitter_id)
+                            .Average(r => (decimal?)r.rating1) ?? 0,
+                        RatingCount = db.Ratings.Count(r => r.babysitter_id == b.babysitter_id)
+                    })
+                    .FirstOrDefault();
+
+                if (sitter == null)
+                    return Request.CreateResponse(HttpStatusCode.NotFound, "Babysitter not found");
+
+                return Request.CreateResponse(HttpStatusCode.OK, sitter);
+            }
+            catch (Exception ex)
+            {
+                var msg = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                return Request.CreateResponse(HttpStatusCode.InternalServerError, msg);
+            }
+        }
+
+
     }
-
-
-
 }
-
-
-
 
 
 

@@ -17,6 +17,9 @@ namespace Final_year_1_project_Api.Models
         public Hire()
         {
             this.Ratings = new HashSet<Rating>();
+            this.ParentRatings = new HashSet<ParentRating>();
+            this.FeedSessions = new HashSet<FeedSession>();
+            this.JobTasks = new HashSet<JobTask>();
         }
     
         public int hire_id { get; set; }
@@ -36,5 +39,8 @@ namespace Final_year_1_project_Api.Models
         public virtual Parent Parent { get; set; }
         public virtual Child Child { get; set; }
         public virtual ICollection<Rating> Ratings { get; set; }
+        public virtual ICollection<ParentRating> ParentRatings { get; set; }
+        public virtual ICollection<FeedSession> FeedSessions { get; set; }
+        public virtual ICollection<JobTask> JobTasks { get; set; }
     }
 }

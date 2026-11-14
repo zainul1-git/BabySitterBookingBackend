@@ -31,5 +31,11 @@ namespace Final_year_1_project_Api.Models
         public DbSet<Parent> Parents { get; set; }
         public DbSet<Rating> Ratings { get; set; }
         public DbSet<Schedule> Schedules { get; set; }
+        public DbSet<ParentRating> ParentRatings { get; set; }
+        public DbSet<FeedClip> FeedClips { get; set; }
+        public DbSet<FeedSession> FeedSessions { get; set; }
+        public DbSet<JobTask> JobTasks { get; set; }
+        public DbSet<TaskLog> TaskLogs { get; set; }
+        public DbSet<LiveSession> LiveSessions { get; set; }
     }
 }

@@ -23,6 +23,11 @@
     <NavigationProperty Name="Hires" Relationship="Self.FK__Hire__babysitter__571DF1D5" FromRole="Babysitter" ToRole="Hire" />
     <NavigationProperty Name="Ratings" Relationship="Self.FK__Rating__babysitt__5BE2A6F2" FromRole="Babysitter" ToRole="Rating" />
     <NavigationProperty Name="Schedules" Relationship="Self.FK__Schedule__babysi__6FE99F9F" FromRole="Babysitter" ToRole="Schedule" />
+    <Property Name="latitude" Type="Double" />
+    <Property Name="longitude" Type="Double" />
+    <Property Name="radius_km" Type="Double" />
+    <NavigationProperty Name="ParentRatings" Relationship="BabySitterBookingandBabyMinderFypModel.FK__ParentRat__babys__19DFD96B" FromRole="Babysitter" ToRole="ParentRating" />
+    <NavigationProperty Name="FeedSessions" Relationship="BabySitterBookingandBabyMinderFypModel.FK__FeedSessi__babys__1F98B2C1" FromRole="Babysitter" ToRole="FeedSession" />
   </EntityType>
   <EntityType Name="Child">
     <Key>
@@ -41,6 +46,9 @@
     <NavigationProperty Name="Parent" Relationship="Self.FK__Child__parent_id__5070F446" FromRole="Child" ToRole="Parent" />
     <NavigationProperty Name="Ratings" Relationship="Self.FK__Rating__child_id__5AEE82B9" FromRole="Child" ToRole="Rating" />
     <NavigationProperty Name="Hires" Relationship="BabySitterBookingandBabyMinderFypModel.FK_Hire_Child" FromRole="Child" ToRole="Hire" />
+    <NavigationProperty Name="FeedClips" Relationship="BabySitterBookingandBabyMinderFypModel.FK__FeedClip__child___25518C17" FromRole="Child" ToRole="FeedClip" />
+    <NavigationProperty Name="FeedSessions" Relationship="BabySitterBookingandBabyMinderFypModel.FK__FeedSessi__child__1EA48E88" FromRole="Child" ToRole="FeedSession" />
+    <NavigationProperty Name="LiveSessions" Relationship="BabySitterBookingandBabyMinderFypModel.FK__LiveSessi__child__339FAB6E" FromRole="Child" ToRole="LiveSession" />
   </EntityType>
   <EntityType Name="Hire">
     <Key>
@@ -62,6 +70,9 @@
     <Property Name="completed_at" Type="DateTime" Precision="3" />
     <NavigationProperty Name="Child" Relationship="BabySitterBookingandBabyMinderFypModel.FK_Hire_Child" FromRole="Hire" ToRole="Child" />
     <NavigationProperty Name="Ratings" Relationship="BabySitterBookingandBabyMinderFypModel.FK_Rating_Hire" FromRole="Hire" ToRole="Rating" />
+    <NavigationProperty Name="ParentRatings" Relationship="BabySitterBookingandBabyMinderFypModel.FK__ParentRat__hire___17F790F9" FromRole="Hire" ToRole="ParentRating" />
+    <NavigationProperty Name="FeedSessions" Relationship="BabySitterBookingandBabyMinderFypModel.FK__FeedSessi__hire___208CD6FA" FromRole="Hire" ToRole="FeedSession" />
+    <NavigationProperty Name="JobTasks" Relationship="BabySitterBookingandBabyMinderFypModel.FK_JobTask_Hire" FromRole="Hire" ToRole="JobTask" />
   </EntityType>
   <EntityType Name="Parent">
     <Key>
@@ -77,6 +88,8 @@
     <Property Name="picture" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
     <NavigationProperty Name="Children" Relationship="Self.FK__Child__parent_id__5070F446" FromRole="Parent" ToRole="Child" />
     <NavigationProperty Name="Hires" Relationship="Self.FK__Hire__parent_id__5629CD9C" FromRole="Parent" ToRole="Hire" />
+    <NavigationProperty Name="ParentRatings" Relationship="BabySitterBookingandBabyMinderFypModel.FK__ParentRat__paren__18EBB532" FromRole="Parent" ToRole="ParentRating" />
+    <NavigationProperty Name="LiveSessions" Relationship="BabySitterBookingandBabyMinderFypModel.FK__LiveSessi__paren__3493CFA7" FromRole="Parent" ToRole="LiveSession" />
   </EntityType>
   <EntityType Name="Rating">
     <Key>
@@ -218,6 +231,60 @@
       <End Role="Hire" EntitySet="Hires" />
       <End Role="Rating" EntitySet="Ratings" />
     </AssociationSet>
+    <EntitySet Name="ParentRatings" EntityType="BabySitterBookingandBabyMinderFypModel.ParentRating" />
+    <AssociationSet Name="FK__ParentRat__babys__19DFD96B" Association="BabySitterBookingandBabyMinderFypModel.FK__ParentRat__babys__19DFD96B">
+      <End Role="Babysitter" EntitySet="Babysitters" />
+      <End Role="ParentRating" EntitySet="ParentRatings" />
+    </AssociationSet>
+    <AssociationSet Name="FK__ParentRat__hire___17F790F9" Association="BabySitterBookingandBabyMinderFypModel.FK__ParentRat__hire___17F790F9">
+      <End Role="Hire" EntitySet="Hires" />
+      <End Role="ParentRating" EntitySet="ParentRatings" />
+    </AssociationSet>
+    <AssociationSet Name="FK__ParentRat__paren__18EBB532" Association="BabySitterBookingandBabyMinderFypModel.FK__ParentRat__paren__18EBB532">
+      <End Role="Parent" EntitySet="Parents" />
+      <End Role="ParentRating" EntitySet="ParentRatings" />
+    </AssociationSet>
+    <EntitySet Name="FeedClips" EntityType="BabySitterBookingandBabyMinderFypModel.FeedClip" />
+    <EntitySet Name="FeedSessions" EntityType="BabySitterBookingandBabyMinderFypModel.FeedSession" />
+    <AssociationSet Name="FK__FeedSessi__babys__1F98B2C1" Association="BabySitterBookingandBabyMinderFypModel.FK__FeedSessi__babys__1F98B2C1">
+      <End Role="Babysitter" EntitySet="Babysitters" />
+      <End Role="FeedSession" EntitySet="FeedSessions" />
+    </AssociationSet>
+    <AssociationSet Name="FK__FeedClip__child___25518C17" Association="BabySitterBookingandBabyMinderFypModel.FK__FeedClip__child___25518C17">
+      <End Role="Child" EntitySet="Children" />
+      <End Role="FeedClip" EntitySet="FeedClips" />
+    </AssociationSet>
+    <AssociationSet Name="FK__FeedSessi__child__1EA48E88" Association="BabySitterBookingandBabyMinderFypModel.FK__FeedSessi__child__1EA48E88">
+      <End Role="Child" EntitySet="Children" />
+      <End Role="FeedSession" EntitySet="FeedSessions" />
+    </AssociationSet>
+    <AssociationSet Name="FK__FeedClip__sessio__245D67DE" Association="BabySitterBookingandBabyMinderFypModel.FK__FeedClip__sessio__245D67DE">
+      <End Role="FeedSession" EntitySet="FeedSessions" />
+      <End Role="FeedClip" EntitySet="FeedClips" />
+    </AssociationSet>
+    <AssociationSet Name="FK__FeedSessi__hire___208CD6FA" Association="BabySitterBookingandBabyMinderFypModel.FK__FeedSessi__hire___208CD6FA">
+      <End Role="Hire" EntitySet="Hires" />
+      <End Role="FeedSession" EntitySet="FeedSessions" />
+    </AssociationSet>
+    <EntitySet Name="JobTasks" EntityType="BabySitterBookingandBabyMinderFypModel.JobTask" />
+    <EntitySet Name="TaskLogs" EntityType="BabySitterBookingandBabyMinderFypModel.TaskLog" />
+    <AssociationSet Name="FK_JobTask_Hire" Association="BabySitterBookingandBabyMinderFypModel.FK_JobTask_Hire">
+      <End Role="Hire" EntitySet="Hires" />
+      <End Role="JobTask" EntitySet="JobTasks" />
+    </AssociationSet>
+    <AssociationSet Name="FK_TaskLog_JobTask" Association="BabySitterBookingandBabyMinderFypModel.FK_TaskLog_JobTask">
+      <End Role="JobTask" EntitySet="JobTasks" />
+      <End Role="TaskLog" EntitySet="TaskLogs" />
+    </AssociationSet>
+    <EntitySet Name="LiveSessions" EntityType="BabySitterBookingandBabyMinderFypModel.LiveSession" />
+    <AssociationSet Name="FK__LiveSessi__child__339FAB6E" Association="BabySitterBookingandBabyMinderFypModel.FK__LiveSessi__child__339FAB6E">
+      <End Role="Child" EntitySet="Children" />
+      <End Role="LiveSession" EntitySet="LiveSessions" />
+    </AssociationSet>
+    <AssociationSet Name="FK__LiveSessi__paren__3493CFA7" Association="BabySitterBookingandBabyMinderFypModel.FK__LiveSessi__paren__3493CFA7">
+      <End Role="Parent" EntitySet="Parents" />
+      <End Role="LiveSession" EntitySet="LiveSessions" />
+    </AssociationSet>
   </EntityContainer>
   <Association Name="FK_Hire_Child">
     <End Type="BabySitterBookingandBabyMinderFypModel.Child" Role="Child" Multiplicity="0..1" />
@@ -240,6 +307,233 @@
       </Principal>
       <Dependent Role="Rating">
         <PropertyRef Name="hire_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityType Name="ParentRating">
+    <Key>
+      <PropertyRef Name="parent_rating_id" />
+    </Key>
+    <Property Name="parent_rating_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="hire_id" Type="Int32" />
+    <Property Name="parent_id" Type="Int32" />
+    <Property Name="babysitter_id" Type="Int32" />
+    <Property Name="rating" Type="Int32" />
+    <Property Name="comment" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
+    <Property Name="rated_at" Type="DateTime" Nullable="false" Precision="3" />
+    <NavigationProperty Name="Babysitter" Relationship="BabySitterBookingandBabyMinderFypModel.FK__ParentRat__babys__19DFD96B" FromRole="ParentRating" ToRole="Babysitter" />
+    <NavigationProperty Name="Hire" Relationship="BabySitterBookingandBabyMinderFypModel.FK__ParentRat__hire___17F790F9" FromRole="ParentRating" ToRole="Hire" />
+    <NavigationProperty Name="Parent" Relationship="BabySitterBookingandBabyMinderFypModel.FK__ParentRat__paren__18EBB532" FromRole="ParentRating" ToRole="Parent" />
+  </EntityType>
+  <Association Name="FK__ParentRat__babys__19DFD96B">
+    <End Type="BabySitterBookingandBabyMinderFypModel.Babysitter" Role="Babysitter" Multiplicity="0..1" />
+    <End Type="BabySitterBookingandBabyMinderFypModel.ParentRating" Role="ParentRating" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Babysitter">
+        <PropertyRef Name="babysitter_id" />
+      </Principal>
+      <Dependent Role="ParentRating">
+        <PropertyRef Name="babysitter_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__ParentRat__hire___17F790F9">
+    <End Type="BabySitterBookingandBabyMinderFypModel.Hire" Role="Hire" Multiplicity="0..1" />
+    <End Type="BabySitterBookingandBabyMinderFypModel.ParentRating" Role="ParentRating" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Hire">
+        <PropertyRef Name="hire_id" />
+      </Principal>
+      <Dependent Role="ParentRating">
+        <PropertyRef Name="hire_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__ParentRat__paren__18EBB532">
+    <End Type="BabySitterBookingandBabyMinderFypModel.Parent" Role="Parent" Multiplicity="0..1" />
+    <End Type="BabySitterBookingandBabyMinderFypModel.ParentRating" Role="ParentRating" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Parent">
+        <PropertyRef Name="parent_id" />
+      </Principal>
+      <Dependent Role="ParentRating">
+        <PropertyRef Name="parent_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityType Name="FeedClip">
+    <Key>
+      <PropertyRef Name="clip_id" />
+    </Key>
+    <Property Name="clip_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="session_id" Type="Int32" Nullable="false" />
+    <Property Name="child_id" Type="Int32" Nullable="false" />
+    <Property Name="video_filename" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="false" />
+    <Property Name="recorded_at" Type="DateTime" Nullable="false" Precision="3" />
+    <NavigationProperty Name="Child" Relationship="BabySitterBookingandBabyMinderFypModel.FK__FeedClip__child___25518C17" FromRole="FeedClip" ToRole="Child" />
+    <NavigationProperty Name="FeedSession" Relationship="BabySitterBookingandBabyMinderFypModel.FK__FeedClip__sessio__245D67DE" FromRole="FeedClip" ToRole="FeedSession" />
+  </EntityType>
+  <EntityType Name="FeedSession">
+    <Key>
+      <PropertyRef Name="session_id" />
+    </Key>
+    <Property Name="session_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="child_id" Type="Int32" Nullable="false" />
+    <Property Name="babysitter_id" Type="Int32" Nullable="false" />
+    <Property Name="hire_id" Type="Int32" />
+    <Property Name="status" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="false" />
+    <Property Name="started_at" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="ended_at" Type="DateTime" Precision="3" />
+    <NavigationProperty Name="Babysitter" Relationship="BabySitterBookingandBabyMinderFypModel.FK__FeedSessi__babys__1F98B2C1" FromRole="FeedSession" ToRole="Babysitter" />
+    <NavigationProperty Name="Child" Relationship="BabySitterBookingandBabyMinderFypModel.FK__FeedSessi__child__1EA48E88" FromRole="FeedSession" ToRole="Child" />
+    <NavigationProperty Name="FeedClips" Relationship="BabySitterBookingandBabyMinderFypModel.FK__FeedClip__sessio__245D67DE" FromRole="FeedSession" ToRole="FeedClip" />
+    <NavigationProperty Name="Hire" Relationship="BabySitterBookingandBabyMinderFypModel.FK__FeedSessi__hire___208CD6FA" FromRole="FeedSession" ToRole="Hire" />
+  </EntityType>
+  <Association Name="FK__FeedSessi__babys__1F98B2C1">
+    <End Type="BabySitterBookingandBabyMinderFypModel.Babysitter" Role="Babysitter" Multiplicity="1" />
+    <End Type="BabySitterBookingandBabyMinderFypModel.FeedSession" Role="FeedSession" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Babysitter">
+        <PropertyRef Name="babysitter_id" />
+      </Principal>
+      <Dependent Role="FeedSession">
+        <PropertyRef Name="babysitter_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__FeedClip__child___25518C17">
+    <End Type="BabySitterBookingandBabyMinderFypModel.Child" Role="Child" Multiplicity="1" />
+    <End Type="BabySitterBookingandBabyMinderFypModel.FeedClip" Role="FeedClip" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Child">
+        <PropertyRef Name="child_id" />
+      </Principal>
+      <Dependent Role="FeedClip">
+        <PropertyRef Name="child_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__FeedSessi__child__1EA48E88">
+    <End Type="BabySitterBookingandBabyMinderFypModel.Child" Role="Child" Multiplicity="1" />
+    <End Type="BabySitterBookingandBabyMinderFypModel.FeedSession" Role="FeedSession" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Child">
+        <PropertyRef Name="child_id" />
+      </Principal>
+      <Dependent Role="FeedSession">
+        <PropertyRef Name="child_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__FeedClip__sessio__245D67DE">
+    <End Type="BabySitterBookingandBabyMinderFypModel.FeedSession" Role="FeedSession" Multiplicity="1" />
+    <End Type="BabySitterBookingandBabyMinderFypModel.FeedClip" Role="FeedClip" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="FeedSession">
+        <PropertyRef Name="session_id" />
+      </Principal>
+      <Dependent Role="FeedClip">
+        <PropertyRef Name="session_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__FeedSessi__hire___208CD6FA">
+    <End Type="BabySitterBookingandBabyMinderFypModel.Hire" Role="Hire" Multiplicity="0..1" />
+    <End Type="BabySitterBookingandBabyMinderFypModel.FeedSession" Role="FeedSession" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Hire">
+        <PropertyRef Name="hire_id" />
+      </Principal>
+      <Dependent Role="FeedSession">
+        <PropertyRef Name="hire_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityType Name="JobTask">
+    <Key>
+      <PropertyRef Name="task_id" />
+    </Key>
+    <Property Name="task_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="hire_id" Type="Int32" Nullable="false" />
+    <Property Name="task_name" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
+    <Property Name="created_at" Type="DateTime" Nullable="false" Precision="3" />
+    <NavigationProperty Name="Hire" Relationship="BabySitterBookingandBabyMinderFypModel.FK_JobTask_Hire" FromRole="JobTask" ToRole="Hire" />
+    <NavigationProperty Name="TaskLogs" Relationship="BabySitterBookingandBabyMinderFypModel.FK_TaskLog_JobTask" FromRole="JobTask" ToRole="TaskLog" />
+  </EntityType>
+  <EntityType Name="TaskLog">
+    <Key>
+      <PropertyRef Name="log_id" />
+    </Key>
+    <Property Name="log_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="task_id" Type="Int32" Nullable="false" />
+    <Property Name="completed_at" Type="DateTime" Nullable="false" Precision="3" />
+    <NavigationProperty Name="JobTask" Relationship="BabySitterBookingandBabyMinderFypModel.FK_TaskLog_JobTask" FromRole="TaskLog" ToRole="JobTask" />
+  </EntityType>
+  <Association Name="FK_JobTask_Hire">
+    <End Type="BabySitterBookingandBabyMinderFypModel.Hire" Role="Hire" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Type="BabySitterBookingandBabyMinderFypModel.JobTask" Role="JobTask" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Hire">
+        <PropertyRef Name="hire_id" />
+      </Principal>
+      <Dependent Role="JobTask">
+        <PropertyRef Name="hire_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_TaskLog_JobTask">
+    <End Type="BabySitterBookingandBabyMinderFypModel.JobTask" Role="JobTask" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Type="BabySitterBookingandBabyMinderFypModel.TaskLog" Role="TaskLog" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="JobTask">
+        <PropertyRef Name="task_id" />
+      </Principal>
+      <Dependent Role="TaskLog">
+        <PropertyRef Name="task_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityType Name="LiveSession">
+    <Key>
+      <PropertyRef Name="live_id" />
+    </Key>
+    <Property Name="live_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="child_id" Type="Int32" Nullable="false" />
+    <Property Name="parent_id" Type="Int32" Nullable="false" />
+    <Property Name="room_name" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
+    <Property Name="room_url" Type="String" Nullable="false" MaxLength="300" FixedLength="false" Unicode="false" />
+    <Property Name="status" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="false" />
+    <Property Name="requested_at" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="joined_at" Type="DateTime" Precision="3" />
+    <Property Name="ended_at" Type="DateTime" Precision="3" />
+    <NavigationProperty Name="Child" Relationship="BabySitterBookingandBabyMinderFypModel.FK__LiveSessi__child__339FAB6E" FromRole="LiveSession" ToRole="Child" />
+    <NavigationProperty Name="Parent" Relationship="BabySitterBookingandBabyMinderFypModel.FK__LiveSessi__paren__3493CFA7" FromRole="LiveSession" ToRole="Parent" />
+  </EntityType>
+  <Association Name="FK__LiveSessi__child__339FAB6E">
+    <End Type="BabySitterBookingandBabyMinderFypModel.Child" Role="Child" Multiplicity="1" />
+    <End Type="BabySitterBookingandBabyMinderFypModel.LiveSession" Role="LiveSession" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Child">
+        <PropertyRef Name="child_id" />
+      </Principal>
+      <Dependent Role="LiveSession">
+        <PropertyRef Name="child_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__LiveSessi__paren__3493CFA7">
+    <End Type="BabySitterBookingandBabyMinderFypModel.Parent" Role="Parent" Multiplicity="1" />
+    <End Type="BabySitterBookingandBabyMinderFypModel.LiveSession" Role="LiveSession" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Parent">
+        <PropertyRef Name="parent_id" />
+      </Principal>
+      <Dependent Role="LiveSession">
+        <PropertyRef Name="parent_id" />
       </Dependent>
     </ReferentialConstraint>
   </Association>
