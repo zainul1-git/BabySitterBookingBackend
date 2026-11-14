@@ -33,7 +33,7 @@ namespace Final_year_1_project_Api.Controllers
             return msg;
         }
 
-        // Parent live view maangta hai: Daily par room banao aur link save karo ye DAILY CO K LIE HAI
+        // Parent live view maangta hai: Daily par room banao aur link save karo ye DAILY CO K LIE HAI ye sirf daily co k lie hai
         // POST /api/Live/Request?childId=8&parentId=16
 
         //[HttpPost]
@@ -107,7 +107,7 @@ namespace Final_year_1_project_Api.Controllers
 
 
 
-        //jo new Room banaya usky lie DailyCO room k lie
+        //jo new Room banaya usky lie DailyCO room k lie daily co room
 
         //[HttpPost]
         //[Route("Request")]
