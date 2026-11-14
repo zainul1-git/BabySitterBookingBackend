@@ -107,7 +107,7 @@ namespace Final_year_1_project_Api.Controllers
 
 
 
-        //jo new Room banaya usky lie DailyCO room k lie daily co room
+        //jo new Room banaya usky lie DailyCO room k lie daily co room rom
 
         //[HttpPost]
         //[Route("Request")]
