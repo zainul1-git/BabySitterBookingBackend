@@ -20,6 +20,15 @@ namespace Final_year_1_project_Api.Models
             this.Hires = new HashSet<Hire>();
             this.ParentRatings = new HashSet<ParentRating>();
             this.LiveSessions = new HashSet<LiveSession>();
+            this.FamilyMembers = new HashSet<FamilyMember>();
+            this.ParentLinks = new HashSet<ParentLink>();
+            this.ParentLinks1 = new HashSet<ParentLink>();
+            this.ChildGuardians = new HashSet<ChildGuardian>();
+            this.FamilyInvites = new HashSet<FamilyInvite>();
+            this.BabysitterRecommendations = new HashSet<BabysitterRecommendation>();
+            this.BabysitterRecommendations1 = new HashSet<BabysitterRecommendation>();
+            this.BlockedBabysitters = new HashSet<BlockedBabysitter>();
+            this.FavouriteBabysitters = new HashSet<FavouriteBabysitter>();
         }
     
         public int parent_id { get; set; }
@@ -35,5 +44,16 @@ namespace Final_year_1_project_Api.Models
         public virtual ICollection<Hire> Hires { get; set; }
         public virtual ICollection<ParentRating> ParentRatings { get; set; }
         public virtual ICollection<LiveSession> LiveSessions { get; set; }
+        public virtual CalmingVideo CalmingVideo { get; set; }
+        public virtual ICollection<FamilyMember> FamilyMembers { get; set; }
+        public virtual ICollection<ParentLink> ParentLinks { get; set; }
+        public virtual ICollection<ParentLink> ParentLinks1 { get; set; }
+        public virtual ICollection<ChildGuardian> ChildGuardians { get; set; }
+        public virtual ICollection<FamilyInvite> FamilyInvites { get; set; }
+        public virtual ParentStatu ParentStatu { get; set; }
+        public virtual ICollection<BabysitterRecommendation> BabysitterRecommendations { get; set; }
+        public virtual ICollection<BabysitterRecommendation> BabysitterRecommendations1 { get; set; }
+        public virtual ICollection<BlockedBabysitter> BlockedBabysitters { get; set; }
+        public virtual ICollection<FavouriteBabysitter> FavouriteBabysitters { get; set; }
     }
 }

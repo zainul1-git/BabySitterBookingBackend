@@ -20,6 +20,7 @@ namespace Final_year_1_project_Api.Models
             this.ParentRatings = new HashSet<ParentRating>();
             this.FeedSessions = new HashSet<FeedSession>();
             this.JobTasks = new HashSet<JobTask>();
+            this.ExtensionRequests = new HashSet<ExtensionRequest>();
         }
     
         public int hire_id { get; set; }
@@ -34,6 +35,14 @@ namespace Final_year_1_project_Api.Models
         public Nullable<System.DateTime> responded_at { get; set; }
         public Nullable<System.DateTime> started_at { get; set; }
         public Nullable<System.DateTime> completed_at { get; set; }
+        public Nullable<decimal> rate_per_hour { get; set; }
+        public int extended_minutes { get; set; }
+        public Nullable<decimal> final_amount { get; set; }
+        public string payment_status { get; set; }
+        public string payment_method { get; set; }
+        public string payment_reference { get; set; }
+        public Nullable<System.DateTime> paid_at { get; set; }
+        public Nullable<System.DateTime> confirmed_at { get; set; }
     
         public virtual Babysitter Babysitter { get; set; }
         public virtual Parent Parent { get; set; }
@@ -42,5 +51,6 @@ namespace Final_year_1_project_Api.Models
         public virtual ICollection<ParentRating> ParentRatings { get; set; }
         public virtual ICollection<FeedSession> FeedSessions { get; set; }
         public virtual ICollection<JobTask> JobTasks { get; set; }
+        public virtual ICollection<ExtensionRequest> ExtensionRequests { get; set; }
     }
 }

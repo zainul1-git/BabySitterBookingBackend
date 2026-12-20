@@ -1,14 +1,15 @@
 ﻿using Final_year_1_project_Api.Models;
+using Microsoft.Ajax.Utilities;
 using System;
 using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
 using System.Web.Http.Cors;
-using System.Net.Http.Headers;
-using System.Threading.Tasks;
 
 namespace Final_year_1_project_Api.Controllers
 {
@@ -628,7 +629,20 @@ namespace Final_year_1_project_Api.Controllers
                     return Request.CreateResponse(HttpStatusCode.NotFound, "Clip not found");
 
                 // Sirf wahi parent delete kar sake jiska ye child hai
-                bool isOwner = db.Children.Any(c => c.child_id == clip.child_id && c.parent_id == parentId);
+
+                //bool isOwner = db.Children.Any(c => c.child_id == clip.child_id && c.parent_id == parentId);
+
+
+
+                //bool isOwner = CryHelper.CanAccessChild(db, parentId, clip.child_id);    //LINKED PARTNER B DELETE B KAR SAKY
+
+                bool isOwner = CryHelper.CanManageChild(db, parentId, clip.child_id);
+
+                //Do jagah CanAccessChild ko CanManageChild karna zaroori hai  Warna rishtedar bhi hire kar lega:
+
+
+
+
                 if (!isOwner)
                     return Request.CreateResponse(HttpStatusCode.Forbidden, "Not allowed");
 

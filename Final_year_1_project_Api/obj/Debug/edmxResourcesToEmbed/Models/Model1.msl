@@ -45,6 +45,14 @@
     <EntitySetMapping Name="Hires">
       <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.Hire">
         <MappingFragment StoreEntitySet="Hire">
+          <ScalarProperty Name="confirmed_at" ColumnName="confirmed_at" />
+          <ScalarProperty Name="paid_at" ColumnName="paid_at" />
+          <ScalarProperty Name="payment_reference" ColumnName="payment_reference" />
+          <ScalarProperty Name="payment_method" ColumnName="payment_method" />
+          <ScalarProperty Name="payment_status" ColumnName="payment_status" />
+          <ScalarProperty Name="final_amount" ColumnName="final_amount" />
+          <ScalarProperty Name="extended_minutes" ColumnName="extended_minutes" />
+          <ScalarProperty Name="rate_per_hour" ColumnName="rate_per_hour" />
           <ScalarProperty Name="completed_at" ColumnName="completed_at" />
           <ScalarProperty Name="started_at" ColumnName="started_at" />
           <ScalarProperty Name="responded_at" ColumnName="responded_at" />
@@ -167,6 +175,134 @@
           <ScalarProperty Name="parent_id" ColumnName="parent_id" />
           <ScalarProperty Name="child_id" ColumnName="child_id" />
           <ScalarProperty Name="live_id" ColumnName="live_id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="CalmingVideos">
+      <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.CalmingVideo">
+        <MappingFragment StoreEntitySet="CalmingVideo">
+          <ScalarProperty Name="uploaded_at" ColumnName="uploaded_at" />
+          <ScalarProperty Name="video_filename" ColumnName="video_filename" />
+          <ScalarProperty Name="parent_id" ColumnName="parent_id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="CryEvents">
+      <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.CryEvent">
+        <MappingFragment StoreEntitySet="CryEvent">
+          <ScalarProperty Name="closed_at" ColumnName="closed_at" />
+          <ScalarProperty Name="accepted_by" ColumnName="accepted_by" />
+          <ScalarProperty Name="step_started_at" ColumnName="step_started_at" />
+          <ScalarProperty Name="step" ColumnName="step" />
+          <ScalarProperty Name="status" ColumnName="status" />
+          <ScalarProperty Name="detected_at" ColumnName="detected_at" />
+          <ScalarProperty Name="child_id" ColumnName="child_id" />
+          <ScalarProperty Name="event_id" ColumnName="event_id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="FamilyMembers">
+      <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.FamilyMember">
+        <MappingFragment StoreEntitySet="FamilyMember">
+          <ScalarProperty Name="priority" ColumnName="priority" />
+          <ScalarProperty Name="access_code" ColumnName="access_code" />
+          <ScalarProperty Name="phone" ColumnName="phone" />
+          <ScalarProperty Name="relation" ColumnName="relation" />
+          <ScalarProperty Name="name" ColumnName="name" />
+          <ScalarProperty Name="parent_id" ColumnName="parent_id" />
+          <ScalarProperty Name="member_id" ColumnName="member_id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="ParentLinks">
+      <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.ParentLink">
+        <MappingFragment StoreEntitySet="ParentLink">
+          <ScalarProperty Name="relationship" ColumnName="relationship" />
+          <ScalarProperty Name="partner_id" ColumnName="partner_id" />
+          <ScalarProperty Name="parent_id" ColumnName="parent_id" />
+          <ScalarProperty Name="link_id" ColumnName="link_id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="ChildGuardians">
+      <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.ChildGuardian">
+        <MappingFragment StoreEntitySet="ChildGuardian">
+          <ScalarProperty Name="enabled" ColumnName="enabled" />
+          <ScalarProperty Name="priority" ColumnName="priority" />
+          <ScalarProperty Name="relationship" ColumnName="relationship" />
+          <ScalarProperty Name="guardian_parent_id" ColumnName="guardian_parent_id" />
+          <ScalarProperty Name="child_id" ColumnName="child_id" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="FamilyInvites">
+      <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.FamilyInvite">
+        <MappingFragment StoreEntitySet="FamilyInvite">
+          <ScalarProperty Name="used_at" ColumnName="used_at" />
+          <ScalarProperty Name="used_by" ColumnName="used_by" />
+          <ScalarProperty Name="expires_at" ColumnName="expires_at" />
+          <ScalarProperty Name="created_at" ColumnName="created_at" />
+          <ScalarProperty Name="child_ids" ColumnName="child_ids" />
+          <ScalarProperty Name="relationship" ColumnName="relationship" />
+          <ScalarProperty Name="role" ColumnName="role" />
+          <ScalarProperty Name="code" ColumnName="code" />
+          <ScalarProperty Name="owner_id" ColumnName="owner_id" />
+          <ScalarProperty Name="invite_id" ColumnName="invite_id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="ParentStatus">
+      <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.ParentStatu">
+        <MappingFragment StoreEntitySet="ParentStatus">
+          <ScalarProperty Name="until_at" ColumnName="until_at" />
+          <ScalarProperty Name="mode" ColumnName="mode" />
+          <ScalarProperty Name="parent_id" ColumnName="parent_id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="BabysitterRecommendations">
+      <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.BabysitterRecommendation">
+        <MappingFragment StoreEntitySet="BabysitterRecommendation">
+          <ScalarProperty Name="seen" ColumnName="seen" />
+          <ScalarProperty Name="created_at" ColumnName="created_at" />
+          <ScalarProperty Name="message" ColumnName="message" />
+          <ScalarProperty Name="babysitter_id" ColumnName="babysitter_id" />
+          <ScalarProperty Name="to_parent_id" ColumnName="to_parent_id" />
+          <ScalarProperty Name="from_parent_id" ColumnName="from_parent_id" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="BlockedBabysitters">
+      <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.BlockedBabysitter">
+        <MappingFragment StoreEntitySet="BlockedBabysitter">
+          <ScalarProperty Name="created_at" ColumnName="created_at" />
+          <ScalarProperty Name="babysitter_id" ColumnName="babysitter_id" />
+          <ScalarProperty Name="parent_id" ColumnName="parent_id" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="FavouriteBabysitters">
+      <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.FavouriteBabysitter">
+        <MappingFragment StoreEntitySet="FavouriteBabysitter">
+          <ScalarProperty Name="created_at" ColumnName="created_at" />
+          <ScalarProperty Name="babysitter_id" ColumnName="babysitter_id" />
+          <ScalarProperty Name="parent_id" ColumnName="parent_id" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="ExtensionRequests">
+      <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.ExtensionRequest">
+        <MappingFragment StoreEntitySet="ExtensionRequest">
+          <ScalarProperty Name="responded_at" ColumnName="responded_at" />
+          <ScalarProperty Name="requested_at" ColumnName="requested_at" />
+          <ScalarProperty Name="status" ColumnName="status" />
+          <ScalarProperty Name="minutes" ColumnName="minutes" />
+          <ScalarProperty Name="hire_id" ColumnName="hire_id" />
+          <ScalarProperty Name="ext_id" ColumnName="ext_id" />
         </MappingFragment>
       </EntityTypeMapping>
     </EntitySetMapping>

@@ -24,6 +24,35 @@
     <Property Name="longitude" Type="float" />
     <Property Name="radius_km" Type="float" />
   </EntityType>
+  <EntityType Name="BabysitterRecommendation">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="from_parent_id" Type="int" Nullable="false" />
+    <Property Name="to_parent_id" Type="int" Nullable="false" />
+    <Property Name="babysitter_id" Type="int" Nullable="false" />
+    <Property Name="message" Type="varchar" MaxLength="200" />
+    <Property Name="created_at" Type="datetime" Nullable="false" />
+    <Property Name="seen" Type="bit" Nullable="false" />
+  </EntityType>
+  <EntityType Name="BlockedBabysitter">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="parent_id" Type="int" Nullable="false" />
+    <Property Name="babysitter_id" Type="int" Nullable="false" />
+    <Property Name="created_at" Type="datetime" Nullable="false" />
+  </EntityType>
+  <EntityType Name="CalmingVideo">
+    <Key>
+      <PropertyRef Name="parent_id" />
+    </Key>
+    <Property Name="parent_id" Type="int" Nullable="false" />
+    <Property Name="video_filename" Type="varchar" MaxLength="255" Nullable="false" />
+    <Property Name="uploaded_at" Type="datetime" Nullable="false" />
+  </EntityType>
   <EntityType Name="Child">
     <Key>
       <PropertyRef Name="child_id" />
@@ -38,6 +67,77 @@
     <Property Name="guardian_contact" Type="varchar" MaxLength="20" />
     <Property Name="relation" Type="varchar" MaxLength="50" />
     <Property Name="picture" Type="varchar" MaxLength="255" />
+  </EntityType>
+  <EntityType Name="ChildGuardian">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="child_id" Type="int" Nullable="false" />
+    <Property Name="guardian_parent_id" Type="int" Nullable="false" />
+    <Property Name="relationship" Type="varchar" MaxLength="40" Nullable="false" />
+    <Property Name="priority" Type="int" Nullable="false" />
+    <Property Name="enabled" Type="bit" Nullable="false" />
+  </EntityType>
+  <EntityType Name="CryEvent">
+    <Key>
+      <PropertyRef Name="event_id" />
+    </Key>
+    <Property Name="event_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="child_id" Type="int" Nullable="false" />
+    <Property Name="detected_at" Type="datetime" Nullable="false" />
+    <Property Name="status" Type="varchar" MaxLength="20" Nullable="false" />
+    <Property Name="step" Type="int" Nullable="false" />
+    <Property Name="step_started_at" Type="datetime" Nullable="false" />
+    <Property Name="accepted_by" Type="varchar" MaxLength="100" />
+    <Property Name="closed_at" Type="datetime" />
+  </EntityType>
+  <EntityType Name="ExtensionRequest">
+    <Key>
+      <PropertyRef Name="ext_id" />
+    </Key>
+    <Property Name="ext_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="hire_id" Type="int" Nullable="false" />
+    <Property Name="minutes" Type="int" Nullable="false" />
+    <Property Name="status" Type="varchar" MaxLength="10" Nullable="false" />
+    <Property Name="requested_at" Type="datetime" Nullable="false" />
+    <Property Name="responded_at" Type="datetime" />
+  </EntityType>
+  <EntityType Name="FamilyInvite">
+    <Key>
+      <PropertyRef Name="invite_id" />
+    </Key>
+    <Property Name="invite_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="owner_id" Type="int" Nullable="false" />
+    <Property Name="code" Type="varchar" MaxLength="8" Nullable="false" />
+    <Property Name="role" Type="varchar" MaxLength="20" Nullable="false" />
+    <Property Name="relationship" Type="varchar" MaxLength="40" Nullable="false" />
+    <Property Name="child_ids" Type="varchar" MaxLength="200" />
+    <Property Name="created_at" Type="datetime" Nullable="false" />
+    <Property Name="expires_at" Type="datetime" Nullable="false" />
+    <Property Name="used_by" Type="int" />
+    <Property Name="used_at" Type="datetime" />
+  </EntityType>
+  <EntityType Name="FamilyMember">
+    <Key>
+      <PropertyRef Name="member_id" />
+    </Key>
+    <Property Name="member_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="parent_id" Type="int" Nullable="false" />
+    <Property Name="name" Type="varchar" MaxLength="100" Nullable="false" />
+    <Property Name="relation" Type="varchar" MaxLength="50" Nullable="false" />
+    <Property Name="phone" Type="varchar" MaxLength="20" Nullable="false" />
+    <Property Name="access_code" Type="varchar" MaxLength="6" Nullable="false" />
+    <Property Name="priority" Type="int" Nullable="false" />
+  </EntityType>
+  <EntityType Name="FavouriteBabysitter">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="parent_id" Type="int" Nullable="false" />
+    <Property Name="babysitter_id" Type="int" Nullable="false" />
+    <Property Name="created_at" Type="datetime" Nullable="false" />
   </EntityType>
   <EntityType Name="FeedClip">
     <Key>
@@ -77,6 +177,14 @@
     <Property Name="responded_at" Type="datetime" />
     <Property Name="started_at" Type="datetime" />
     <Property Name="completed_at" Type="datetime" />
+    <Property Name="rate_per_hour" Type="decimal" Precision="10" Scale="2" />
+    <Property Name="extended_minutes" Type="int" Nullable="false" />
+    <Property Name="final_amount" Type="decimal" Precision="10" Scale="2" />
+    <Property Name="payment_status" Type="varchar" MaxLength="10" Nullable="false" />
+    <Property Name="payment_method" Type="varchar" MaxLength="20" />
+    <Property Name="payment_reference" Type="varchar" MaxLength="50" />
+    <Property Name="paid_at" Type="datetime" />
+    <Property Name="confirmed_at" Type="datetime" />
   </EntityType>
   <EntityType Name="JobTask">
     <Key>
@@ -114,6 +222,15 @@
     <Property Name="address" Type="varchar" MaxLength="255" />
     <Property Name="picture" Type="varchar" MaxLength="255" />
   </EntityType>
+  <EntityType Name="ParentLink">
+    <Key>
+      <PropertyRef Name="link_id" />
+    </Key>
+    <Property Name="link_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="parent_id" Type="int" Nullable="false" />
+    <Property Name="partner_id" Type="int" Nullable="false" />
+    <Property Name="relationship" Type="varchar" MaxLength="40" />
+  </EntityType>
   <EntityType Name="ParentRating">
     <Key>
       <PropertyRef Name="parent_rating_id" />
@@ -125,6 +242,14 @@
     <Property Name="rating" Type="int" />
     <Property Name="comment" Type="varchar" MaxLength="500" />
     <Property Name="rated_at" Type="datetime" Nullable="false" />
+  </EntityType>
+  <EntityType Name="ParentStatus">
+    <Key>
+      <PropertyRef Name="parent_id" />
+    </Key>
+    <Property Name="parent_id" Type="int" Nullable="false" />
+    <Property Name="mode" Type="varchar" MaxLength="10" Nullable="false" />
+    <Property Name="until_at" Type="datetime" />
   </EntityType>
   <EntityType Name="Rating">
     <Key>
@@ -157,6 +282,80 @@
     <Property Name="task_id" Type="int" Nullable="false" />
     <Property Name="completed_at" Type="datetime" Nullable="false" />
   </EntityType>
+  <Association Name="FK__Babysitte__babys__09746778">
+    <End Role="Babysitter" Type="Self.Babysitter" Multiplicity="1" />
+    <End Role="BabysitterRecommendation" Type="Self.BabysitterRecommendation" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Babysitter">
+        <PropertyRef Name="babysitter_id" />
+      </Principal>
+      <Dependent Role="BabysitterRecommendation">
+        <PropertyRef Name="babysitter_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Babysitte__from___078C1F06">
+    <End Role="Parent" Type="Self.Parent" Multiplicity="1" />
+    <End Role="BabysitterRecommendation" Type="Self.BabysitterRecommendation" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Parent">
+        <PropertyRef Name="parent_id" />
+      </Principal>
+      <Dependent Role="BabysitterRecommendation">
+        <PropertyRef Name="from_parent_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Babysitte__to_pa__0880433F">
+    <End Role="Parent" Type="Self.Parent" Multiplicity="1" />
+    <End Role="BabysitterRecommendation" Type="Self.BabysitterRecommendation" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Parent">
+        <PropertyRef Name="parent_id" />
+      </Principal>
+      <Dependent Role="BabysitterRecommendation">
+        <PropertyRef Name="to_parent_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__BlockedBa__babys__01D345B0">
+    <End Role="Babysitter" Type="Self.Babysitter" Multiplicity="1" />
+    <End Role="BlockedBabysitter" Type="Self.BlockedBabysitter" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Babysitter">
+        <PropertyRef Name="babysitter_id" />
+      </Principal>
+      <Dependent Role="BlockedBabysitter">
+        <PropertyRef Name="babysitter_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__BlockedBa__paren__00DF2177">
+    <End Role="Parent" Type="Self.Parent" Multiplicity="1" />
+    <End Role="BlockedBabysitter" Type="Self.BlockedBabysitter" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Parent">
+        <PropertyRef Name="parent_id" />
+      </Principal>
+      <Dependent Role="BlockedBabysitter">
+        <PropertyRef Name="parent_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__CalmingVi__paren__46B27FE2">
+    <End Role="Parent" Type="Self.Parent" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="CalmingVideo" Type="Self.CalmingVideo" Multiplicity="0..1" />
+    <ReferentialConstraint>
+      <Principal Role="Parent">
+        <PropertyRef Name="parent_id" />
+      </Principal>
+      <Dependent Role="CalmingVideo">
+        <PropertyRef Name="parent_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
   <Association Name="FK__Child__parent_id__5070F446">
     <End Role="Parent" Type="Self.Parent" Multiplicity="0..1">
       <OnDelete Action="Cascade" />
@@ -167,6 +366,108 @@
         <PropertyRef Name="parent_id" />
       </Principal>
       <Dependent Role="Child">
+        <PropertyRef Name="parent_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__ChildGuar__child__690797E6">
+    <End Role="Child" Type="Self.Child" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="ChildGuardian" Type="Self.ChildGuardian" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Child">
+        <PropertyRef Name="child_id" />
+      </Principal>
+      <Dependent Role="ChildGuardian">
+        <PropertyRef Name="child_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__ChildGuar__guard__69FBBC1F">
+    <End Role="Parent" Type="Self.Parent" Multiplicity="1" />
+    <End Role="ChildGuardian" Type="Self.ChildGuardian" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Parent">
+        <PropertyRef Name="parent_id" />
+      </Principal>
+      <Dependent Role="ChildGuardian">
+        <PropertyRef Name="guardian_parent_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__CryEvent__child___42E1EEFE">
+    <End Role="Child" Type="Self.Child" Multiplicity="1" />
+    <End Role="CryEvent" Type="Self.CryEvent" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Child">
+        <PropertyRef Name="child_id" />
+      </Principal>
+      <Dependent Role="CryEvent">
+        <PropertyRef Name="child_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Extension__hire___0F2D40CE">
+    <End Role="Hire" Type="Self.Hire" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="ExtensionRequest" Type="Self.ExtensionRequest" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Hire">
+        <PropertyRef Name="hire_id" />
+      </Principal>
+      <Dependent Role="ExtensionRequest">
+        <PropertyRef Name="hire_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__FamilyInv__owner__6442E2C9">
+    <End Role="Parent" Type="Self.Parent" Multiplicity="1" />
+    <End Role="FamilyInvite" Type="Self.FamilyInvite" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Parent">
+        <PropertyRef Name="parent_id" />
+      </Principal>
+      <Dependent Role="FamilyInvite">
+        <PropertyRef Name="owner_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__FamilyMem__paren__3C34F16F">
+    <End Role="Parent" Type="Self.Parent" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="FamilyMember" Type="Self.FamilyMember" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Parent">
+        <PropertyRef Name="parent_id" />
+      </Principal>
+      <Dependent Role="FamilyMember">
+        <PropertyRef Name="parent_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Favourite__babys__7C1A6C5A">
+    <End Role="Babysitter" Type="Self.Babysitter" Multiplicity="1" />
+    <End Role="FavouriteBabysitter" Type="Self.FavouriteBabysitter" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Babysitter">
+        <PropertyRef Name="babysitter_id" />
+      </Principal>
+      <Dependent Role="FavouriteBabysitter">
+        <PropertyRef Name="babysitter_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Favourite__paren__7B264821">
+    <End Role="Parent" Type="Self.Parent" Multiplicity="1" />
+    <End Role="FavouriteBabysitter" Type="Self.FavouriteBabysitter" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Parent">
+        <PropertyRef Name="parent_id" />
+      </Principal>
+      <Dependent Role="FavouriteBabysitter">
         <PropertyRef Name="parent_id" />
       </Dependent>
     </ReferentialConstraint>
@@ -279,6 +580,30 @@
       </Dependent>
     </ReferentialConstraint>
   </Association>
+  <Association Name="FK__ParentLin__paren__503BEA1C">
+    <End Role="Parent" Type="Self.Parent" Multiplicity="1" />
+    <End Role="ParentLink" Type="Self.ParentLink" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Parent">
+        <PropertyRef Name="parent_id" />
+      </Principal>
+      <Dependent Role="ParentLink">
+        <PropertyRef Name="parent_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__ParentLin__partn__51300E55">
+    <End Role="Parent" Type="Self.Parent" Multiplicity="1" />
+    <End Role="ParentLink" Type="Self.ParentLink" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Parent">
+        <PropertyRef Name="parent_id" />
+      </Principal>
+      <Dependent Role="ParentLink">
+        <PropertyRef Name="partner_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
   <Association Name="FK__ParentRat__babys__19DFD96B">
     <End Role="Babysitter" Type="Self.Babysitter" Multiplicity="0..1" />
     <End Role="ParentRating" Type="Self.ParentRating" Multiplicity="*" />
@@ -311,6 +636,20 @@
         <PropertyRef Name="parent_id" />
       </Principal>
       <Dependent Role="ParentRating">
+        <PropertyRef Name="parent_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__ParentSta__paren__76619304">
+    <End Role="Parent" Type="Self.Parent" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="ParentStatus" Type="Self.ParentStatus" Multiplicity="0..1" />
+    <ReferentialConstraint>
+      <Principal Role="Parent">
+        <PropertyRef Name="parent_id" />
+      </Principal>
+      <Dependent Role="ParentStatus">
         <PropertyRef Name="parent_id" />
       </Dependent>
     </ReferentialConstraint>
@@ -405,20 +744,87 @@
   </Association>
   <EntityContainer Name="BabySitterBookingandBabyMinderFypModelStoreContainer">
     <EntitySet Name="Babysitter" EntityType="Self.Babysitter" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="BabysitterRecommendation" EntityType="Self.BabysitterRecommendation" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="BlockedBabysitter" EntityType="Self.BlockedBabysitter" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="CalmingVideo" EntityType="Self.CalmingVideo" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Child" EntityType="Self.Child" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="ChildGuardian" EntityType="Self.ChildGuardian" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="CryEvent" EntityType="Self.CryEvent" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="ExtensionRequest" EntityType="Self.ExtensionRequest" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="FamilyInvite" EntityType="Self.FamilyInvite" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="FamilyMember" EntityType="Self.FamilyMember" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="FavouriteBabysitter" EntityType="Self.FavouriteBabysitter" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="FeedClip" EntityType="Self.FeedClip" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="FeedSession" EntityType="Self.FeedSession" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Hire" EntityType="Self.Hire" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="JobTask" EntityType="Self.JobTask" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="LiveSession" EntityType="Self.LiveSession" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Parent" EntityType="Self.Parent" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="ParentLink" EntityType="Self.ParentLink" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="ParentRating" EntityType="Self.ParentRating" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="ParentStatus" EntityType="Self.ParentStatus" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Rating" EntityType="Self.Rating" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Schedule" EntityType="Self.Schedule" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="TaskLog" EntityType="Self.TaskLog" Schema="dbo" store:Type="Tables" />
+    <AssociationSet Name="FK__Babysitte__babys__09746778" Association="Self.FK__Babysitte__babys__09746778">
+      <End Role="Babysitter" EntitySet="Babysitter" />
+      <End Role="BabysitterRecommendation" EntitySet="BabysitterRecommendation" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Babysitte__from___078C1F06" Association="Self.FK__Babysitte__from___078C1F06">
+      <End Role="Parent" EntitySet="Parent" />
+      <End Role="BabysitterRecommendation" EntitySet="BabysitterRecommendation" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Babysitte__to_pa__0880433F" Association="Self.FK__Babysitte__to_pa__0880433F">
+      <End Role="Parent" EntitySet="Parent" />
+      <End Role="BabysitterRecommendation" EntitySet="BabysitterRecommendation" />
+    </AssociationSet>
+    <AssociationSet Name="FK__BlockedBa__babys__01D345B0" Association="Self.FK__BlockedBa__babys__01D345B0">
+      <End Role="Babysitter" EntitySet="Babysitter" />
+      <End Role="BlockedBabysitter" EntitySet="BlockedBabysitter" />
+    </AssociationSet>
+    <AssociationSet Name="FK__BlockedBa__paren__00DF2177" Association="Self.FK__BlockedBa__paren__00DF2177">
+      <End Role="Parent" EntitySet="Parent" />
+      <End Role="BlockedBabysitter" EntitySet="BlockedBabysitter" />
+    </AssociationSet>
+    <AssociationSet Name="FK__CalmingVi__paren__46B27FE2" Association="Self.FK__CalmingVi__paren__46B27FE2">
+      <End Role="Parent" EntitySet="Parent" />
+      <End Role="CalmingVideo" EntitySet="CalmingVideo" />
+    </AssociationSet>
     <AssociationSet Name="FK__Child__parent_id__5070F446" Association="Self.FK__Child__parent_id__5070F446">
       <End Role="Parent" EntitySet="Parent" />
       <End Role="Child" EntitySet="Child" />
+    </AssociationSet>
+    <AssociationSet Name="FK__ChildGuar__child__690797E6" Association="Self.FK__ChildGuar__child__690797E6">
+      <End Role="Child" EntitySet="Child" />
+      <End Role="ChildGuardian" EntitySet="ChildGuardian" />
+    </AssociationSet>
+    <AssociationSet Name="FK__ChildGuar__guard__69FBBC1F" Association="Self.FK__ChildGuar__guard__69FBBC1F">
+      <End Role="Parent" EntitySet="Parent" />
+      <End Role="ChildGuardian" EntitySet="ChildGuardian" />
+    </AssociationSet>
+    <AssociationSet Name="FK__CryEvent__child___42E1EEFE" Association="Self.FK__CryEvent__child___42E1EEFE">
+      <End Role="Child" EntitySet="Child" />
+      <End Role="CryEvent" EntitySet="CryEvent" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Extension__hire___0F2D40CE" Association="Self.FK__Extension__hire___0F2D40CE">
+      <End Role="Hire" EntitySet="Hire" />
+      <End Role="ExtensionRequest" EntitySet="ExtensionRequest" />
+    </AssociationSet>
+    <AssociationSet Name="FK__FamilyInv__owner__6442E2C9" Association="Self.FK__FamilyInv__owner__6442E2C9">
+      <End Role="Parent" EntitySet="Parent" />
+      <End Role="FamilyInvite" EntitySet="FamilyInvite" />
+    </AssociationSet>
+    <AssociationSet Name="FK__FamilyMem__paren__3C34F16F" Association="Self.FK__FamilyMem__paren__3C34F16F">
+      <End Role="Parent" EntitySet="Parent" />
+      <End Role="FamilyMember" EntitySet="FamilyMember" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Favourite__babys__7C1A6C5A" Association="Self.FK__Favourite__babys__7C1A6C5A">
+      <End Role="Babysitter" EntitySet="Babysitter" />
+      <End Role="FavouriteBabysitter" EntitySet="FavouriteBabysitter" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Favourite__paren__7B264821" Association="Self.FK__Favourite__paren__7B264821">
+      <End Role="Parent" EntitySet="Parent" />
+      <End Role="FavouriteBabysitter" EntitySet="FavouriteBabysitter" />
     </AssociationSet>
     <AssociationSet Name="FK__FeedClip__child___25518C17" Association="Self.FK__FeedClip__child___25518C17">
       <End Role="Child" EntitySet="Child" />
@@ -456,6 +862,14 @@
       <End Role="Parent" EntitySet="Parent" />
       <End Role="LiveSession" EntitySet="LiveSession" />
     </AssociationSet>
+    <AssociationSet Name="FK__ParentLin__paren__503BEA1C" Association="Self.FK__ParentLin__paren__503BEA1C">
+      <End Role="Parent" EntitySet="Parent" />
+      <End Role="ParentLink" EntitySet="ParentLink" />
+    </AssociationSet>
+    <AssociationSet Name="FK__ParentLin__partn__51300E55" Association="Self.FK__ParentLin__partn__51300E55">
+      <End Role="Parent" EntitySet="Parent" />
+      <End Role="ParentLink" EntitySet="ParentLink" />
+    </AssociationSet>
     <AssociationSet Name="FK__ParentRat__babys__19DFD96B" Association="Self.FK__ParentRat__babys__19DFD96B">
       <End Role="Babysitter" EntitySet="Babysitter" />
       <End Role="ParentRating" EntitySet="ParentRating" />
@@ -467,6 +881,10 @@
     <AssociationSet Name="FK__ParentRat__paren__18EBB532" Association="Self.FK__ParentRat__paren__18EBB532">
       <End Role="Parent" EntitySet="Parent" />
       <End Role="ParentRating" EntitySet="ParentRating" />
+    </AssociationSet>
+    <AssociationSet Name="FK__ParentSta__paren__76619304" Association="Self.FK__ParentSta__paren__76619304">
+      <End Role="Parent" EntitySet="Parent" />
+      <End Role="ParentStatus" EntitySet="ParentStatus" />
     </AssociationSet>
     <AssociationSet Name="FK__Rating__babysitt__5BE2A6F2" Association="Self.FK__Rating__babysitt__5BE2A6F2">
       <End Role="Babysitter" EntitySet="Babysitter" />

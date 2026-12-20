@@ -21,6 +21,9 @@ namespace Final_year_1_project_Api.Models
             this.Schedules = new HashSet<Schedule>();
             this.ParentRatings = new HashSet<ParentRating>();
             this.FeedSessions = new HashSet<FeedSession>();
+            this.BabysitterRecommendations = new HashSet<BabysitterRecommendation>();
+            this.BlockedBabysitters = new HashSet<BlockedBabysitter>();
+            this.FavouriteBabysitters = new HashSet<FavouriteBabysitter>();
         }
     
         public int babysitter_id { get; set; }
@@ -48,5 +51,8 @@ namespace Final_year_1_project_Api.Models
         public virtual ICollection<Schedule> Schedules { get; set; }
         public virtual ICollection<ParentRating> ParentRatings { get; set; }
         public virtual ICollection<FeedSession> FeedSessions { get; set; }
+        public virtual ICollection<BabysitterRecommendation> BabysitterRecommendations { get; set; }
+        public virtual ICollection<BlockedBabysitter> BlockedBabysitters { get; set; }
+        public virtual ICollection<FavouriteBabysitter> FavouriteBabysitters { get; set; }
     }
 }

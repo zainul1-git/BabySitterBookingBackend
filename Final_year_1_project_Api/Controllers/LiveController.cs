@@ -160,7 +160,10 @@ namespace Final_year_1_project_Api.Controllers
         {
             try
             {
-                bool isOwner = db.Children.Any(c => c.child_id == childId && c.parent_id == parentId);
+                // bool isOwner = db.Children.Any(c => c.child_id == childId && c.parent_id == parentId);
+
+                bool isOwner = CryHelper.CanAccessChild(db, parentId, childId);
+
                 if (!isOwner)
                     return Request.CreateResponse(HttpStatusCode.Forbidden, "Not allowed");
 

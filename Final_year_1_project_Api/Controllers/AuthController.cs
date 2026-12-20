@@ -156,8 +156,13 @@ namespace Final_year_1_project_Api.Controllers
         {
             try
             {
+                //Link parnter sarry wo kaam kar saky jo main acc parent karta hai, hire , alerts dekh saky, FeedClips dekh saky
+                var ownerIds = CryHelper.FamilyOwnerIds(db, parentId); //for partner link k link partner main parnter ka bachy ka sab access kar saky
+
                 var children = db.Children
-                    .Where(c => c.parent_id == parentId)
+                     //.Where(c => c.parent_id == parentId)
+                     .Where(c => c.parent_id != null && ownerIds.Contains(c.parent_id.Value))
+
                     .Select(c => new
                     {
                         c.child_id,
@@ -837,6 +842,13 @@ namespace Final_year_1_project_Api.Controllers
 
 
         // hey
+        //Is mein ye naya hai:
+        //Nayi babysitter ki rating 5.0, is_new, review_count.
+        //is_favourite, aur tarteeb: favourite pehle, phir zyada rating, phir zyada reviews (location search mein aakhir mein faasla).
+        // Us din aur waqt par jis ki pehle se Accepted ya InProgress job ho, wo search mein nahi aati (takrao ki jaanch).
+        
+
+
         [HttpGet]
         [Route("SearchBabysitters")]
         public IHttpActionResult SearchBabysitters(
@@ -849,15 +861,12 @@ namespace Final_year_1_project_Api.Controllers
     TimeSpan endTime,
     int rating = 0,
     double? parentLat = null,
-       
     double? parentLng = null,
-       int? parentId = null) // ye is lie taa k jis babysitter ki job start ho wo sirf usi parent ko nazar aye jis se job start ha
-
-
+    int? parentId = null)
         {
             try
             {
-                JobHelper.CloseExpiredJobs(db); //jitny duration ki job ho utny time baad automatically job end ho jaye
+                JobHelper.CloseExpiredJobs(db);
 
                 var selectedDays = string.IsNullOrEmpty(days)
                     ? new List<string>()
@@ -866,50 +875,41 @@ namespace Final_year_1_project_Api.Controllers
                 string targetDayFull = startDate.DayOfWeek.ToString();
                 string targetDayShort = startDate.ToString("ddd");
 
-                // 🔥 FIX: agar parent location se search kar raha hai, city-text filter mat lagao —
-                // sirf distance+radius pe rely karo. Warna purana city-based filter chalao.
-                //IQueryable<Babysitter> query;
-
-                //if (parentLat.HasValue && parentLng.HasValue)
-                //{
-                //    query = db.Babysitters.AsQueryable();
-                //}
-                //else
-                //{
-                //    query = db.Babysitters.Where(b => b.city.ToLower() == city.ToLower());
-                //}
-
-
+                int me = parentId ?? 0;
+                var familyIds = CryHelper.FamilyOwnerIds(db, me);
+                var blockedIds = db.BlockedBabysitters.Where(x => x.parent_id == me).Select(x => x.babysitter_id).ToList();
+                var favIds = db.FavouriteBabysitters.Where(f => f.parent_id == me).Select(f => f.babysitter_id).ToList();
 
                 IQueryable<Babysitter> query = db.Babysitters.AsQueryable();
 
                 if (!string.IsNullOrEmpty(city))
-                {
                     query = query.Where(b => b.city.ToLower() == city.ToLower());
-                }
 
-
-
-
-                // 🔥 NEW: jis babysitter ki job abhi chal rahi hai wo doosre parents ko na dikhe
-                int currentParentId = parentId ?? 0;
+                // jis ki job chal rahi hai wo doosre parents ko nahi (family ko dikhti hai)
                 query = query.Where(b => !db.Hires.Any(h =>
                     h.babysitter_id == b.babysitter_id &&
                     h.status == "InProgress" &&
-                    h.parent_id != currentParentId));
+                    (h.parent_id == null || !familyIds.Contains(h.parent_id.Value))));
 
+                // block ki hui babysitters nahi hire kar saky
+                query = query.Where(b => !blockedIds.Contains(b.babysitter_id));
 
                 if (availabilityType == "oneDay")
                 {
                     query = query.Where(b => b.Schedules.Any(s =>
                         (s.day == targetDayFull || s.day == targetDayShort) &&
                         s.start_time <= startTime &&
-                        s.end_time >= endTime
-                    ));
+                        s.end_time >= endTime));
+
+                    // us din us waqt pehle se accept ya chalti job ho to babysitter free nahi
+                    DateTime day = startDate.Date;
+                    query = query.Where(b => !db.Hires.Any(h =>
+                        h.babysitter_id == b.babysitter_id &&
+                        (h.status == "Accepted" || h.status == "InProgress") &&
+                        h.date == day &&
+                        h.start_time < endTime &&
+                        h.end_time > startTime));
                 }
-
-
-
                 else if (availabilityType == "repeat")
                 {
                     if (selectedDays.Any())
@@ -917,12 +917,11 @@ namespace Final_year_1_project_Api.Controllers
                         query = query.Where(b => b.Schedules.Any(s =>
                             selectedDays.Contains(s.day) &&
                             s.start_time <= startTime &&
-                            s.end_time >= endTime
-                        ));
+                            s.end_time >= endTime));
                     }
                 }
 
-                var sitters = query
+                var raw = query
                     .Select(b => new
                     {
                         b.babysitter_id,
@@ -937,16 +936,34 @@ namespace Final_year_1_project_Api.Controllers
                         b.latitude,
                         b.longitude,
                         b.radius_km,
-                        AvgRating = db.Ratings
-                            .Where(r => r.babysitter_id == b.babysitter_id)
-                            .Average(r => (decimal?)r.rating1) ?? 0
+                        avg = db.Ratings.Where(r => r.babysitter_id == b.babysitter_id).Average(r => (decimal?)r.rating1),
+                        review_count = db.Ratings.Count(r => r.babysitter_id == b.babysitter_id)
                     })
                     .ToList();
 
-                if (rating > 0)
+                // review nahi = nayi babysitter = 5.0
+                var sitters = raw.Select(s => new
                 {
+                    s.babysitter_id,
+                    s.full_name,
+                    s.charges,
+                    s.experience,
+                    s.picture,
+                    s.city,
+                    s.phone_no,
+                    s.gender,
+                    s.age,
+                    s.latitude,
+                    s.longitude,
+                    s.radius_km,
+                    AvgRating = s.review_count == 0 ? 5.0 : Math.Round((double)(s.avg ?? 0), 1),
+                    s.review_count,
+                    is_new = s.review_count == 0,
+                    is_favourite = favIds.Contains(s.babysitter_id)
+                }).ToList();
+
+                if (rating > 0)
                     sitters = sitters.Where(s => s.AvgRating >= rating).ToList();
-                }
 
                 if (parentLat.HasValue && parentLng.HasValue)
                 {
@@ -964,34 +981,34 @@ namespace Final_year_1_project_Api.Controllers
                             s.gender,
                             s.age,
                             s.AvgRating,
+                            s.review_count,
+                            s.is_new,
+                            s.is_favourite,
                             distance_km = CalculateDistanceKm(parentLat.Value, parentLng.Value, s.latitude.Value, s.longitude.Value),
                             radius_km = s.radius_km.Value
                         })
                         .Where(s => s.distance_km <= s.radius_km)
-                        .OrderBy(s => s.distance_km)
+                        .OrderByDescending(s => s.is_favourite)
+                        .ThenByDescending(s => s.AvgRating)
+                        .ThenByDescending(s => s.review_count)
+                        .ThenBy(s => s.distance_km)
                         .ToList();
 
                     return Ok(withDistance);
                 }
 
-
+                // schedule nahi mila: city ki saari (busy aur blocked ke baghair)
                 if (sitters.Count == 0 && rating == 0 && !string.IsNullOrEmpty(city))
                 {
-                    //var fallbackSitters = db.Babysitters
-                    //    .Where(b => b.city.ToLower() == city.ToLower())
-                    //    .Select(b => new
-                    //    {
-
-
-                    // ye is lie jin babysitter ki job start hai jo busy hain wo kisi aur parent ko nazar na ayen
-                    var fallbackSitters = db.Babysitters
-                   .Where(b => b.city.ToLower() == city.ToLower())
-                   .Where(b => !db.Hires.Any(h =>
-                   h.babysitter_id == b.babysitter_id &&
-                   h.status == "InProgress" &&
-                   h.parent_id != currentParentId))
-                   .Select(b => new
-                   {
+                    var fbRaw = db.Babysitters
+                        .Where(b => b.city.ToLower() == city.ToLower())
+                        .Where(b => !db.Hires.Any(h =>
+                            h.babysitter_id == b.babysitter_id &&
+                            h.status == "InProgress" &&
+                            (h.parent_id == null || !familyIds.Contains(h.parent_id.Value))))
+                        .Where(b => !blockedIds.Contains(b.babysitter_id))
+                        .Select(b => new
+                        {
                             b.babysitter_id,
                             b.full_name,
                             b.charges,
@@ -1001,15 +1018,40 @@ namespace Final_year_1_project_Api.Controllers
                             b.phone_no,
                             b.gender,
                             b.age,
-                            AvgRating = db.Ratings.Where(r => r.babysitter_id == b.babysitter_id).Average(r => (decimal?)r.rating1) ?? 0,
-                            Message = "Schedule not found, showing all babysitters"
+                            avg = db.Ratings.Where(r => r.babysitter_id == b.babysitter_id).Average(r => (decimal?)r.rating1),
+                            review_count = db.Ratings.Count(r => r.babysitter_id == b.babysitter_id)
                         })
                         .ToList();
+
+                    var fallbackSitters = fbRaw.Select(b => new
+                    {
+                        b.babysitter_id,
+                        b.full_name,
+                        b.charges,
+                        b.experience,
+                        b.picture,
+                        b.city,
+                        b.phone_no,
+                        b.gender,
+                        b.age,
+                        AvgRating = b.review_count == 0 ? 5.0 : Math.Round((double)(b.avg ?? 0), 1),
+                        b.review_count,
+                        is_new = b.review_count == 0,
+                        is_favourite = favIds.Contains(b.babysitter_id),
+                        Message = "Schedule not found, showing all babysitters"
+                    })
+                    .OrderByDescending(s => s.is_favourite)
+                    .ThenByDescending(s => s.AvgRating)
+                    .ToList();
 
                     return Ok(fallbackSitters);
                 }
 
-                return Ok(sitters);
+                return Ok(sitters
+                    .OrderByDescending(s => s.is_favourite)
+                    .ThenByDescending(s => s.AvgRating)
+                    .ThenByDescending(s => s.review_count)
+                    .ToList());
             }
             catch (Exception ex)
             {

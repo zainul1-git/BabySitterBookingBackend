@@ -21,6 +21,8 @@ namespace Final_year_1_project_Api.Models
             this.FeedClips = new HashSet<FeedClip>();
             this.FeedSessions = new HashSet<FeedSession>();
             this.LiveSessions = new HashSet<LiveSession>();
+            this.CryEvents = new HashSet<CryEvent>();
+            this.ChildGuardians = new HashSet<ChildGuardian>();
         }
     
         public int child_id { get; set; }
@@ -40,5 +42,7 @@ namespace Final_year_1_project_Api.Models
         public virtual ICollection<FeedClip> FeedClips { get; set; }
         public virtual ICollection<FeedSession> FeedSessions { get; set; }
         public virtual ICollection<LiveSession> LiveSessions { get; set; }
+        public virtual ICollection<CryEvent> CryEvents { get; set; }
+        public virtual ICollection<ChildGuardian> ChildGuardians { get; set; }
     }
 }

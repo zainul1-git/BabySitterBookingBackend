@@ -37,5 +37,16 @@ namespace Final_year_1_project_Api.Models
         public DbSet<JobTask> JobTasks { get; set; }
         public DbSet<TaskLog> TaskLogs { get; set; }
         public DbSet<LiveSession> LiveSessions { get; set; }
+        public DbSet<CalmingVideo> CalmingVideos { get; set; }
+        public DbSet<CryEvent> CryEvents { get; set; }
+        public DbSet<FamilyMember> FamilyMembers { get; set; }
+        public DbSet<ParentLink> ParentLinks { get; set; }
+        public DbSet<ChildGuardian> ChildGuardians { get; set; }
+        public DbSet<FamilyInvite> FamilyInvites { get; set; }
+        public DbSet<ParentStatu> ParentStatus { get; set; }
+        public DbSet<BabysitterRecommendation> BabysitterRecommendations { get; set; }
+        public DbSet<BlockedBabysitter> BlockedBabysitters { get; set; }
+        public DbSet<FavouriteBabysitter> FavouriteBabysitters { get; set; }
+        public DbSet<ExtensionRequest> ExtensionRequests { get; set; }
     }
 }

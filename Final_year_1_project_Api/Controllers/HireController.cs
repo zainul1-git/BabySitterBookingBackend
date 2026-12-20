@@ -1,4 +1,5 @@
 ﻿using Final_year_1_project_Api.Models;
+using Microsoft.Ajax.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -60,20 +61,88 @@ namespace Final_year_1_project_Api.Controllers
                 if (model == null)
                     return Request.CreateResponse(HttpStatusCode.BadRequest, "Data is null");
 
+
+
+                // Job bachay ke maalik ke naam banti hai, chahe booking linked parent ne ki ho
+
+                //Link parnter sarry wo kaam kar saky jo main acc parent karta hai, hire , alerts dekh saky, FeedClips dekh saky
+                int ownerId = model.parent_id;
+                if (model.child_id.HasValue)
+                {
+                    int? childOwner = db.Children.Where(c => c.child_id == model.child_id.Value)
+                                                 .Select(c => c.parent_id).FirstOrDefault();
+                    if (childOwner.HasValue && childOwner.Value != model.parent_id)
+                    {
+                        //if (!CryHelper.CanAccessChild(db, model.parent_id, model.child_id.Value)) 
+
+                        if (!CryHelper.CanManageChild(db, model.parent_id, model.child_id.Value))
+
+                            //Do jagah CanAccessChild ko CanManageChild karna zaroori hai
+
+                            //  Warna rishtedar bhi hire kar lega:
+                            return Request.CreateResponse(HttpStatusCode.Forbidden, "You cannot hire for this child.");
+                        ownerId = childOwner.Value;
+                    }
+                }
+
+
+                // block ki hui babysitter ko hire nahi kar sakte (Hire again se bhi nahi)
+                if (db.BlockedBabysitters.Any(x => x.parent_id == model.parent_id && x.babysitter_id == model.babysitter_id))
+                    return Request.CreateResponse(HttpStatusCode.Forbidden, "You have blocked this babysitter. Unblock her to hire.");
+
+
+
+                // takrao: babysitter ya bachay ki us waqt pehle se accepted ya chalti job agar job already chalrahi ho tou request na jaye
+                TimeSpan reqStart = TimeSpan.Parse(model.start_time);
+                TimeSpan reqEnd = TimeSpan.Parse(model.end_time);
+                string clash = JobHelper.FindConflict(db, model.babysitter_id, model.child_id, model.date, reqStart, reqEnd);
+                if (clash == "sitter")
+                    return Request.CreateResponse(HttpStatusCode.BadRequest,
+                        "This babysitter is already booked at that time. Please choose another time or another babysitter.");
+                if (clash == "child")
+                    return Request.CreateResponse(HttpStatusCode.BadRequest,
+                        "This child already has a babysitter booked at that time.");
+
+
+
+
+                // babysitter ki ghante ki qeemat job ke waqt save (baad mein qeemat badle to purani jobs ki rakam na badle)
+                //IN APP TIME EXTENSION K LIE
+                decimal sitterRate = Convert.ToDecimal(
+                    db.Babysitters.Where(b => b.babysitter_id == model.babysitter_id).Select(b => b.charges).FirstOrDefault());
+
+
                 var hire = new Hire
                 {
-                    parent_id = model.parent_id,
+                    //parent_id = model.parent_id,
+                    parent_id = ownerId, //Link partner ko saari wo access deny k lie jo main parent  k paas ha
                     babysitter_id = model.babysitter_id,
                     child_id = model.child_id,
                     date = model.date,
                     start_time = TimeSpan.Parse(model.start_time),
                     end_time = TimeSpan.Parse(model.end_time),
                     status = "Pending",
-                    requested_at = DateTime.Now
+                    requested_at = DateTime.Now,
+                    rate_per_hour = sitterRate,
+                    payment_status = "Unpaid",
                 };
 
                 db.Hires.Add(hire);
                 db.SaveChanges();
+
+
+                // is babysitter ki jo recommendation is parent ko aayi thi wo ab hire ho gayi, list se hata do
+                var recs = db.BabysitterRecommendations
+                    .Where(r => r.to_parent_id == model.parent_id && r.babysitter_id == model.babysitter_id)
+                    .ToList();
+                if (recs.Count > 0)
+                {
+                    foreach (var r in recs)
+                        db.BabysitterRecommendations.Remove(r);
+                    db.SaveChanges();
+                }
+
+
 
                 // 🔥 NEW: tasks save karo. Feed hamesha shamil hota hai, chahe app bheje ya na bheje
                 var taskNames = (model.tasks ?? new List<string>())
@@ -171,9 +240,29 @@ namespace Final_year_1_project_Api.Controllers
                 if (hire == null)
                     return Request.CreateResponse(HttpStatusCode.NotFound, "Hire request not found");
 
+                // agar already job chal rahi ho tou request na jaye, agar babaysitter ko 2 reqs aye hain tou agar aik accept kr le job tou 2nd ko accept na kar saky aur wo remove ho jaye , yewalaa kaam
+                if (hire.status != "Pending")
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, "This request is no longer pending.");
+
+                if (model.status == "Accepted")
+                {
+                    string clash = JobHelper.FindConflict(db, (int)hire.babysitter_id, hire.child_id,
+                        (DateTime)hire.date, (TimeSpan)hire.start_time, (TimeSpan)hire.end_time, hire.hire_id);
+                    if (clash == "sitter")
+                        return Request.CreateResponse(HttpStatusCode.BadRequest,
+                            "You already have another job at this time, so you cannot accept this one.");
+                    if (clash == "child")
+                        return Request.CreateResponse(HttpStatusCode.BadRequest,
+                            "The parent has already booked another babysitter for this child at this time. Please decline this request.");
+                }
+
                 hire.status = model.status;
                 hire.responded_at = DateTime.Now;
                 db.SaveChanges();
+
+
+                if (model.status == "Accepted")
+                    JobHelper.RejectOverlappingPending(db, hire);
 
                 return Request.CreateResponse(HttpStatusCode.OK, new { message = "Request " + model.status });
             }
@@ -196,6 +285,14 @@ namespace Final_year_1_project_Api.Controllers
 
                 if (hire.status != "Accepted")
                     return Request.CreateResponse(HttpStatusCode.BadRequest, "Job is not in Accepted state");
+
+                // agar already job chal rahi ho tou request na jaye, agar babaysitter ko 2 reqs aye hain tou agar aik accept kr le job tou 2nd ko accept na
+                if (db.Hires.Any(h => h.hire_id != hire.hire_id && h.babysitter_id == hire.babysitter_id && h.status == "InProgress"))
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, "This babysitter is already on another job right now.");
+
+                int? startChild = hire.child_id;
+                if (startChild != null && db.Hires.Any(h => h.hire_id != hire.hire_id && h.child_id == startChild && h.status == "InProgress"))
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, "This child already has a job in progress.");
 
                 hire.status = "InProgress";
                 hire.started_at = DateTime.Now;
@@ -225,6 +322,8 @@ namespace Final_year_1_project_Api.Controllers
 
                 hire.status = "Completed";
                 hire.completed_at = DateTime.Now;
+
+                JobHelper.SettleAmount(db, hire); //Payment and Earning k lie
                 db.SaveChanges();
 
                 var durationMinutes = hire.started_at != null
@@ -350,8 +449,14 @@ namespace Final_year_1_project_Api.Controllers
             {
                 JobHelper.CloseExpiredJobs(db); //jitny duration ki job ho utny time baad khud hi job khatam ho jaye
 
+                //Link parnter sarry wo kaam kar saky jo main acc parent karta hai, hire , alerts dekh saky, FeedClips dekh saky
+                var ownerIds = CryHelper.FamilyOwnerIds(db, parentId);
+
                 var jobs = db.Hires
-                    .Where(h => h.parent_id == parentId)
+                     //.Where(h => h.parent_id == parentId)
+
+                     .Where(h => h.parent_id != null && ownerIds.Contains(h.parent_id.Value))//Link parnter sarry wo kaam kar saky jo main acc parent karta hai, hire , alerts dekh saky, FeedClips dekh saky
+
                     .OrderByDescending(h => h.requested_at)
                     .Select(h => new
                     {
