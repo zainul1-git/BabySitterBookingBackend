@@ -13,6 +13,10 @@ namespace Final_year_1_project_Api.Models
         public string start_time { get; set; }
         public string end_time { get; set; }
         public List<string> tasks { get; set; }
+
+        public double? job_lat { get; set; }
+        public double? job_lng { get; set; }
+        public string job_address { get; set; }
     }
 
     public class RespondToRequestModel

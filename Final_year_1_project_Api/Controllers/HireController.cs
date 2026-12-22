@@ -95,6 +95,21 @@ namespace Final_year_1_project_Api.Controllers
                 // takrao: babysitter ya bachay ki us waqt pehle se accepted ya chalti job agar job already chalrahi ho tou request na jaye
                 TimeSpan reqStart = TimeSpan.Parse(model.start_time);
                 TimeSpan reqEnd = TimeSpan.Parse(model.end_time);
+
+
+
+
+
+                // bachay ki umar aur gender babysitter ki pasand ke mutabiq?
+                if (model.child_id.HasValue)
+                {
+                    string fit = JobHelper.ChildFitProblem(db, model.babysitter_id, model.child_id.Value);
+                    if (fit != null)
+                        return Request.CreateResponse(HttpStatusCode.BadRequest, fit);
+                }
+
+
+
                 string clash = JobHelper.FindConflict(db, model.babysitter_id, model.child_id, model.date, reqStart, reqEnd);
                 if (clash == "sitter")
                     return Request.CreateResponse(HttpStatusCode.BadRequest,
@@ -102,6 +117,38 @@ namespace Final_year_1_project_Api.Controllers
                 if (clash == "child")
                     return Request.CreateResponse(HttpStatusCode.BadRequest,
                         "This child already has a babysitter booked at that time.");
+
+
+                // jagah: pin ya pata, kam az kam ek zaroori
+                string address = (model.job_address ?? "").Trim();
+                if (address.Length > 200) address = address.Substring(0, 200);
+                bool hasPin = model.job_lat.HasValue && model.job_lng.HasValue;
+
+                if (!hasPin && address.Length < 5)
+                    return Request.CreateResponse(HttpStatusCode.BadRequest,
+                        "Please tell us where the babysitter should come: pin the location on the map or type the address.");
+
+                // pin babysitter ke radius ke andar hona chahiye
+                if (hasPin)
+                {
+                    var sitterLoc = db.Babysitters
+                        .Where(b => b.babysitter_id == model.babysitter_id)
+                        .Select(b => new { b.latitude, b.longitude, b.radius_km })
+                        .FirstOrDefault();
+
+                    if (sitterLoc != null && sitterLoc.latitude.HasValue && sitterLoc.longitude.HasValue && sitterLoc.radius_km.HasValue)
+                    {
+                        double km = JobHelper.DistanceKm(
+                            model.job_lat.Value, model.job_lng.Value,
+                            Convert.ToDouble(sitterLoc.latitude.Value), Convert.ToDouble(sitterLoc.longitude.Value));
+                        double radius = Convert.ToDouble(sitterLoc.radius_km.Value);
+
+                        if (km > radius)
+                            return Request.CreateResponse(HttpStatusCode.BadRequest,
+                                "This location is " + km.ToString("F1") + " km from the babysitter, but she works only within " +
+                                radius.ToString("F0") + " km.");
+                    }
+                }
 
 
 
@@ -125,6 +172,10 @@ namespace Final_year_1_project_Api.Controllers
                     requested_at = DateTime.Now,
                     rate_per_hour = sitterRate,
                     payment_status = "Unpaid",
+
+                    job_lat = model.job_lat,
+                    job_lng = model.job_lng,
+                    job_address = address.Length == 0 ? null : address,
                 };
 
                 db.Hires.Add(hire);
@@ -183,6 +234,15 @@ namespace Final_year_1_project_Api.Controllers
                         h.end_time,
                         h.status,
                         h.requested_at,
+
+                        h.job_lat,
+                        h.job_lng,
+                        h.job_address,
+
+                        //babysitter ko parent ki rating show ho
+                        parent_rating_avg = db.ParentRatings.Where(pr => pr.parent_id == h.parent_id).Average(pr => (double?)pr.rating),
+                        parent_rating_count = db.ParentRatings.Count(pr => pr.parent_id == h.parent_id),
+
                         parent_name = db.Parents.Where(p => p.parent_id == h.parent_id).Select(p => p.full_name).FirstOrDefault(),
                         parent_phone = db.Parents.Where(p => p.parent_id == h.parent_id).Select(p => p.phone_no).FirstOrDefault(),
                         child_id = h.child_id,
@@ -198,6 +258,10 @@ namespace Final_year_1_project_Api.Controllers
                     .Select(t => new { t.hire_id, t.task_name })
                     .ToList();
 
+
+                var me = db.Babysitters.Where(b => b.babysitter_id == babysitterId)
+           .Select(b => new { b.latitude, b.longitude }).FirstOrDefault();
+
                 var result = requests.Select(r => new
                 {
                     r.hire_id,
@@ -211,6 +275,22 @@ namespace Final_year_1_project_Api.Controllers
                     r.child_id,
                     r.child_name,
                     r.child_age,
+
+
+                    r.job_lat,
+                    r.job_lng,
+                    r.job_address,
+
+                    parent_rating = r.parent_rating_count == 0 ? (double?)null : Math.Round(r.parent_rating_avg ?? 0, 1),
+                    r.parent_rating_count, //babysitter ko parent ki rating show ho
+
+
+                    distance_km = (r.job_lat.HasValue && r.job_lng.HasValue && me != null && me.latitude.HasValue && me.longitude.HasValue)
+    ? (double?)Math.Round(JobHelper.DistanceKm(r.job_lat.Value, r.job_lng.Value,
+          Convert.ToDouble(me.latitude.Value), Convert.ToDouble(me.longitude.Value)), 1)
+    : null,
+
+
                     tasks = taskRows.Where(t => t.hire_id == r.hire_id).Select(t => t.task_name).ToList()
                 }).ToList();
 
@@ -482,6 +562,66 @@ namespace Final_year_1_project_Api.Controllers
             }
         }
 
+
+
+        // GET /api/Hire/LastLocation?parentId=16 HIRE AGAIN KARNY K LIE jo location aati parent jo behjta apni location
+        [HttpGet]
+        [Route("LastLocation")]
+        public HttpResponseMessage LastLocation(int parentId)
+        {
+            try
+            {
+                var owners = CryHelper.FamilyOwnerIds(db, parentId);
+                var last = db.Hires
+                    .Where(h => h.parent_id != null && owners.Contains(h.parent_id.Value) &&
+                                (h.job_lat != null || h.job_address != null))
+                    .OrderByDescending(h => h.hire_id)
+                    .Select(h => new { h.job_lat, h.job_lng, h.job_address })
+                    .FirstOrDefault();
+
+                return Request.CreateResponse(HttpStatusCode.OK, last);
+            }
+            catch (Exception ex)
+            {
+                var msg = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                return Request.CreateResponse(HttpStatusCode.InternalServerError, msg);
+            }
+        }
+
+
+
+        // Profile screen ke liye: bachay aur har ek ka "is babysitter ke liye theek hai ya nahi"
+        // GET /api/Hire/ChildrenForSitter?parentId=16&babysitterId=3
+        [HttpGet]
+        [Route("ChildrenForSitter")]
+        public HttpResponseMessage ChildrenForSitter(int parentId, int babysitterId)
+        {
+            try
+            {
+                var owners = CryHelper.FamilyOwnerIds(db, parentId);
+                var kids = db.Children
+                    .Where(c => c.parent_id != null && owners.Contains(c.parent_id.Value))
+                    .Select(c => new { c.child_id, c.name, c.age })
+                    .ToList();
+
+                var list = kids.Select(k =>
+                {
+                    string problem = JobHelper.ChildFitProblem(db, babysitterId, k.child_id);
+                    return new { k.child_id, k.name, k.age, ok = problem == null, reason = problem };
+                }).ToList();
+
+                return Request.CreateResponse(HttpStatusCode.OK, list);
+            }
+            catch (Exception ex)
+            {
+                var msg = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                return Request.CreateResponse(HttpStatusCode.InternalServerError, msg);
+            }
+        }
+
+
+
+
         [HttpGet]
         [Route("JobsForBabysitter")]
         public HttpResponseMessage JobsForBabysitter(int babysitterId)
@@ -522,6 +662,11 @@ namespace Final_year_1_project_Api.Controllers
         h.started_at,
         h.completed_at,
         h.parent_id,
+
+        h.job_lat,
+        h.job_lng,
+        h.job_address,
+
         parent_name = db.Parents.Where(p => p.parent_id == h.parent_id).Select(p => p.full_name).FirstOrDefault(),
         child_name = db.Children.Where(c => c.child_id == h.child_id).Select(c => c.name).FirstOrDefault(),
         // 🔥 NEW: kya is job ko babysitter already rate kar chuki hai?

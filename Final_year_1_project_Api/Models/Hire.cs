@@ -43,6 +43,9 @@ namespace Final_year_1_project_Api.Models
         public string payment_reference { get; set; }
         public Nullable<System.DateTime> paid_at { get; set; }
         public Nullable<System.DateTime> confirmed_at { get; set; }
+        public Nullable<double> job_lat { get; set; }
+        public Nullable<double> job_lng { get; set; }
+        public string job_address { get; set; }
     
         public virtual Babysitter Babysitter { get; set; }
         public virtual Parent Parent { get; set; }

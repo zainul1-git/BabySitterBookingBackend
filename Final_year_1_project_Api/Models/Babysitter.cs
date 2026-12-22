@@ -45,6 +45,7 @@ namespace Final_year_1_project_Api.Models
         public Nullable<double> latitude { get; set; }
         public Nullable<double> longitude { get; set; }
         public Nullable<double> radius_km { get; set; }
+        public string child_gender_pref { get; set; }
     
         public virtual ICollection<Hire> Hires { get; set; }
         public virtual ICollection<Rating> Ratings { get; set; }

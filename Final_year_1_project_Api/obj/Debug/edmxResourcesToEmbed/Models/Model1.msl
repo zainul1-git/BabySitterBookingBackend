@@ -4,6 +4,7 @@
     <EntitySetMapping Name="Babysitters">
       <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.Babysitter">
         <MappingFragment StoreEntitySet="Babysitter">
+          <ScalarProperty Name="child_gender_pref" ColumnName="child_gender_pref" />
           <ScalarProperty Name="radius_km" ColumnName="radius_km" />
           <ScalarProperty Name="longitude" ColumnName="longitude" />
           <ScalarProperty Name="latitude" ColumnName="latitude" />
@@ -45,6 +46,9 @@
     <EntitySetMapping Name="Hires">
       <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.Hire">
         <MappingFragment StoreEntitySet="Hire">
+          <ScalarProperty Name="job_address" ColumnName="job_address" />
+          <ScalarProperty Name="job_lng" ColumnName="job_lng" />
+          <ScalarProperty Name="job_lat" ColumnName="job_lat" />
           <ScalarProperty Name="confirmed_at" ColumnName="confirmed_at" />
           <ScalarProperty Name="paid_at" ColumnName="paid_at" />
           <ScalarProperty Name="payment_reference" ColumnName="payment_reference" />

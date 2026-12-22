@@ -42,15 +42,47 @@ namespace Final_year_1_project_Api.Controllers
             }
         }//createParent
 
+        //[HttpPost]
+        //public HttpResponseMessage CreateBabySitter(Babysitter babysitter)
+        //{
+        //    try
+        //    {
+        //        if (babysitter == null)
+        //        {
+        //            return Request.CreateResponse(HttpStatusCode.BadRequest, "Data is null");
+        //        }
+
+        //        db.Babysitters.Add(babysitter);
+        //        db.SaveChanges();
+
+        //        return Request.CreateResponse(HttpStatusCode.OK, true);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        var msg = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+        //        return Request.CreateResponse(HttpStatusCode.InternalServerError, msg);
+        //    }
+        //}
+        //createBabySitter fnt
+
         [HttpPost]
         public HttpResponseMessage CreateBabySitter(Babysitter babysitter)
         {
             try
             {
                 if (babysitter == null)
-                {
                     return Request.CreateResponse(HttpStatusCode.BadRequest, "Data is null");
-                }
+
+                // child ki gender ki pasand: khali ya ghalat ho to Any
+                string pref = (babysitter.child_gender_pref ?? "").Trim();
+                if (pref != "Male" && pref != "Female") pref = "Any";
+                babysitter.child_gender_pref = pref;
+
+                // umar ki hadd
+                int? mn = babysitter.min_child_age;
+                int? mx = babysitter.max_child_age;
+                if (mn.HasValue && mx.HasValue && mn.Value > mx.Value)
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, "Minimum child age cannot be more than the maximum.");
 
                 db.Babysitters.Add(babysitter);
                 db.SaveChanges();
@@ -62,8 +94,49 @@ namespace Final_year_1_project_Api.Controllers
                 var msg = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
                 return Request.CreateResponse(HttpStatusCode.InternalServerError, msg);
             }
-        }//createBabySitter fnt
+        }
 
+
+
+
+        // GET /api/Auth/GetChildPreference?babysitterId=3
+        [HttpGet]
+        [Route("GetChildPreference")]
+        public IHttpActionResult GetChildPreference(int babysitterId)
+        {
+            try
+            {
+                var b = db.Babysitters.Where(x => x.babysitter_id == babysitterId)
+                    .Select(x => new { x.min_child_age, x.max_child_age, x.child_gender_pref }).FirstOrDefault();
+                if (b == null) return NotFound();
+                return Ok(new { min_age = b.min_child_age, max_age = b.max_child_age, gender = b.child_gender_pref ?? "Any" });
+            }
+            catch (Exception ex) { return InternalServerError(ex); }
+        }
+
+        // POST /api/Auth/SetChildPreference?babysitterId=3&minAge=0&maxAge=5&gender=Any
+        [HttpPost]
+        [Route("SetChildPreference")]
+        public IHttpActionResult SetChildPreference(int babysitterId, int minAge, int maxAge, string gender)
+        {
+            try
+            {
+                if (gender != "Any" && gender != "Male" && gender != "Female")
+                    return BadRequest("Gender must be Any, Male or Female.");
+                if (minAge < 0 || maxAge > 17 || minAge > maxAge)
+                    return BadRequest("Check the ages: minimum cannot be more than maximum, and maximum is 17.");
+
+                var b = db.Babysitters.Find(babysitterId);
+                if (b == null) return NotFound();
+
+                b.min_child_age = minAge;
+                b.max_child_age = maxAge;
+                b.child_gender_pref = gender;
+                db.SaveChanges();
+                return Ok(new { message = "Saved" });
+            }
+            catch (Exception ex) { return InternalServerError(ex); }
+        }
 
         [HttpPost]
         [Route("UploadImage")]

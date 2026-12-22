@@ -28,6 +28,7 @@
           <Property Name="latitude" Type="float" />
           <Property Name="longitude" Type="float" />
           <Property Name="radius_km" Type="float" />
+          <Property Name="child_gender_pref" Type="varchar" MaxLength="10" Nullable="false" />
         </EntityType>
         <EntityType Name="BabysitterRecommendation">
           <Key>
@@ -190,6 +191,9 @@
           <Property Name="payment_reference" Type="varchar" MaxLength="50" />
           <Property Name="paid_at" Type="datetime" />
           <Property Name="confirmed_at" Type="datetime" />
+          <Property Name="job_lat" Type="float" />
+          <Property Name="job_lng" Type="float" />
+          <Property Name="job_address" Type="varchar" MaxLength="200" />
         </EntityType>
         <EntityType Name="JobTask">
           <Key>
@@ -955,6 +959,7 @@
           <NavigationProperty Name="BabysitterRecommendations" Relationship="BabySitterBookingandBabyMinderFypModel.FK__Babysitte__babys__09746778" FromRole="Babysitter" ToRole="BabysitterRecommendation" />
           <NavigationProperty Name="BlockedBabysitters" Relationship="BabySitterBookingandBabyMinderFypModel.FK__BlockedBa__babys__01D345B0" FromRole="Babysitter" ToRole="BlockedBabysitter" />
           <NavigationProperty Name="FavouriteBabysitters" Relationship="BabySitterBookingandBabyMinderFypModel.FK__Favourite__babys__7C1A6C5A" FromRole="Babysitter" ToRole="FavouriteBabysitter" />
+          <Property Name="child_gender_pref" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="false" />
         </EntityType>
         <EntityType Name="Child">
           <Key>
@@ -1011,6 +1016,9 @@
           <Property Name="payment_reference" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
           <Property Name="paid_at" Type="DateTime" Precision="3" />
           <Property Name="confirmed_at" Type="DateTime" Precision="3" />
+          <Property Name="job_lat" Type="Double" />
+          <Property Name="job_lng" Type="Double" />
+          <Property Name="job_address" Type="String" MaxLength="200" FixedLength="false" Unicode="false" />
         </EntityType>
         <EntityType Name="Parent">
           <Key>
@@ -1922,6 +1930,7 @@
           <EntitySetMapping Name="Babysitters">
             <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.Babysitter">
               <MappingFragment StoreEntitySet="Babysitter">
+                <ScalarProperty Name="child_gender_pref" ColumnName="child_gender_pref" />
                 <ScalarProperty Name="radius_km" ColumnName="radius_km" />
                 <ScalarProperty Name="longitude" ColumnName="longitude" />
                 <ScalarProperty Name="latitude" ColumnName="latitude" />
@@ -1963,6 +1972,9 @@
           <EntitySetMapping Name="Hires">
             <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.Hire">
               <MappingFragment StoreEntitySet="Hire">
+                <ScalarProperty Name="job_address" ColumnName="job_address" />
+                <ScalarProperty Name="job_lng" ColumnName="job_lng" />
+                <ScalarProperty Name="job_lat" ColumnName="job_lat" />
                 <ScalarProperty Name="confirmed_at" ColumnName="confirmed_at" />
                 <ScalarProperty Name="paid_at" ColumnName="paid_at" />
                 <ScalarProperty Name="payment_reference" ColumnName="payment_reference" />

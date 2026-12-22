@@ -23,6 +23,7 @@
     <Property Name="latitude" Type="float" />
     <Property Name="longitude" Type="float" />
     <Property Name="radius_km" Type="float" />
+    <Property Name="child_gender_pref" Type="varchar" MaxLength="10" Nullable="false" />
   </EntityType>
   <EntityType Name="BabysitterRecommendation">
     <Key>
@@ -185,6 +186,9 @@
     <Property Name="payment_reference" Type="varchar" MaxLength="50" />
     <Property Name="paid_at" Type="datetime" />
     <Property Name="confirmed_at" Type="datetime" />
+    <Property Name="job_lat" Type="float" />
+    <Property Name="job_lng" Type="float" />
+    <Property Name="job_address" Type="varchar" MaxLength="200" />
   </EntityType>
   <EntityType Name="JobTask">
     <Key>

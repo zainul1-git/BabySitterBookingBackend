@@ -143,6 +143,57 @@ namespace Final_year_1_project_Api.Models
         }
 
 
+        // do jagahon ke beech faasla (km), Haversine
+        public static double DistanceKm(double lat1, double lng1, double lat2, double lng2)
+        {
+            const double R = 6371.0;
+            double dLat = (lat2 - lat1) * Math.PI / 180.0;
+            double dLng = (lng2 - lng1) * Math.PI / 180.0;
+            double a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
+                       Math.Cos(lat1 * Math.PI / 180.0) * Math.Cos(lat2 * Math.PI / 180.0) *
+                       Math.Sin(dLng / 2) * Math.Sin(dLng / 2);
+            return R * 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+        }
+
+
+        // null = bachha is babysitter ki pasand mein aata hai, warna wajah ka text
+        public static string ChildFitProblem(BabySitterBookingandBabyMinderFypEntities1 db, int babysitterId, int childId)
+        {
+            var b = db.Babysitters.Where(x => x.babysitter_id == babysitterId)
+                .Select(x => new { x.min_child_age, x.max_child_age, x.child_gender_pref }).FirstOrDefault();
+            var c = db.Children.Where(x => x.child_id == childId)
+                .Select(x => new { x.name, x.age, x.gender }).FirstOrDefault();
+            if (b == null || c == null) return null;
+
+            int? minAge = b.min_child_age;
+            int? maxAge = b.max_child_age;
+            int age = Convert.ToInt32(c.age);
+            string name = c.name;
+
+            // dono 0 ho to matlab pasand set nahi
+            bool ageSet = maxAge.HasValue && !(maxAge.Value == 0 && (minAge ?? 0) == 0);
+            if (ageSet)
+            {
+                if (age > maxAge.Value)
+                    return name + " (" + age + " years) is older than the maximum age this babysitter accepts (" + maxAge.Value + " years).";
+                if (minAge.HasValue && age < minAge.Value)
+                    return name + " (" + age + " years) is younger than the minimum age this babysitter accepts (" + minAge.Value + " years).";
+            }
+
+            string pref = b.child_gender_pref ?? "Any";
+            string cg = (c.gender ?? "").Trim().ToLower();
+            if (pref == "Male" || pref == "Female")
+            {
+                if (cg.Length == 0)
+                    return name + "'s gender is not set. Please add it in the child's profile.";
+                if (pref == "Male" && cg != "male")
+                    return name + " cannot be accepted: this babysitter takes boys only.";
+                if (pref == "Female" && cg != "female")
+                    return name + " cannot be accepted: this babysitter takes girls only.";
+            }
+            return null;
+        }
+
     }
     
     }
