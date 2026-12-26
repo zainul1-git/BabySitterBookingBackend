@@ -31,6 +31,11 @@ namespace Final_year_1_project_Api.Controllers
                 if (hire.status == "Accepted" || hire.status == "InProgress" || hire.status == "Completed")
                     JobHelper.EnsureFeedTask(db, hireId);
 
+                var kids = (from x in db.HireChilds
+                            join c in db.Children on x.child_id equals c.child_id
+                            where x.hire_id == hireId
+                            select new { c.child_id, c.name }).ToList();
+
                 var tasks = db.JobTasks
                     .Where(t => t.hire_id == hireId)
                     .Select(t => new
@@ -51,7 +56,8 @@ namespace Final_year_1_project_Api.Controllers
                     hire_id = hireId,
                     status = hire.status,
                     child_id = hire.child_id,
-                    tasks = tasks
+                    tasks = tasks,
+                    children = kids,
                 });
             }
             catch (Exception ex)

@@ -22,6 +22,7 @@ namespace Final_year_1_project_Api.Models
         public System.DateTime step_started_at { get; set; }
         public string accepted_by { get; set; }
         public Nullable<System.DateTime> closed_at { get; set; }
+        public bool is_test { get; set; }
     
         public virtual Child Child { get; set; }
     }

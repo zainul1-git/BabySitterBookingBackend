@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Linq;
+using System.Collections.Generic;
+using Newtonsoft.Json.Linq;
 
 namespace Final_year_1_project_Api.Models
 {
@@ -73,50 +75,240 @@ namespace Final_year_1_project_Api.Models
 
 
         // "sitter", "child" ya null (koi takrao nahi)
-        public static string FindConflict(BabySitterBookingandBabyMinderFypEntities1 db,
-            int babysitterId, int? childId, DateTime date, TimeSpan start, TimeSpan end, int excludeHireId = 0)
+        //ye single child k lie sai working kar raha
+
+
+        //public static string FindConflict(BabySitterBookingandBabyMinderFypEntities1 db,
+        //    int babysitterId, int? childId, DateTime date, TimeSpan start, TimeSpan end, int excludeHireId = 0)
+        //{
+        //    DateTime day = date.Date;
+        //    string[] active = { "Accepted", "InProgress" };
+
+        //    bool sitterBusy = db.Hires.Any(h => h.hire_id != excludeHireId &&
+        //        h.babysitter_id == babysitterId && active.Contains(h.status) &&
+        //        h.date == day && h.start_time < end && h.end_time > start);
+        //    if (sitterBusy) return "sitter";
+
+        //    if (childId.HasValue)
+        //    {
+        //        int cid = childId.Value;
+        //        bool childBusy = db.Hires.Any(h => h.hire_id != excludeHireId &&
+        //            h.child_id == cid && active.Contains(h.status) &&
+        //            h.date == day && h.start_time < end && h.end_time > start);
+        //        if (childBusy) return "child";
+        //    }
+        //    return null;
+        //}
+
+
+
+        // Accept ke baad: usi babysitter ya usi bachay ki baaqi overlapping Pending requests khud Reject
+
+
+        //public static void RejectOverlappingPending(BabySitterBookingandBabyMinderFypEntities1 db, Hire accepted)
+        //{
+        //    DateTime day = ((DateTime)accepted.date).Date;
+        //    TimeSpan st = (TimeSpan)accepted.start_time;
+        //    TimeSpan en = (TimeSpan)accepted.end_time;
+        //    int sitter = (int)accepted.babysitter_id;
+        //    int? child = accepted.child_id;
+        //    int id = accepted.hire_id;
+
+        //    var others = db.Hires.Where(h => h.hire_id != id && h.status == "Pending" &&
+        //        h.date == day && h.start_time < en && h.end_time > st &&
+        //        (h.babysitter_id == sitter || (child != null && h.child_id == child))).ToList();
+
+        //    foreach (var o in others)
+        //    {
+        //        o.status = "Rejected";
+        //        o.responded_at = DateTime.Now;
+        //    }
+        //    if (others.Count > 0) db.SaveChanges();
+        //}
+
+
+
+
+        // Job ke saare bachay
+
+        public static List<int> ChildIdsOf(BabySitterBookingandBabyMinderFypEntities1 db, int hireId, int? firstChild)
+        {
+            var ids = db.HireChilds.Where(x => x.hire_id == hireId).Select(x => x.child_id).ToList();
+            if (firstChild.HasValue && !ids.Contains(firstChild.Value)) ids.Insert(0, firstChild.Value);
+            return ids;
+        }
+
+        // "sitter", "child" ya null (koi takrao nahi). Har bachay ki alag jaanch
+        //public static string FindConflictMany(BabySitterBookingandBabyMinderFypEntities1 db,
+        //    int babysitterId, List<int> childIds, DateTime date, TimeSpan start, TimeSpan end, int excludeHireId = 0)
+        //{
+        //    DateTime day = date.Date;
+        //    string[] active = { "Accepted", "InProgress" };
+
+        //    bool sitterBusy = db.Hires.Any(h => h.hire_id != excludeHireId &&
+        //        h.babysitter_id == babysitterId && active.Contains(h.status) &&
+        //        h.date == day && h.start_time < end && h.end_time > start);
+        //    if (sitterBusy) return "sitter";
+
+        //    foreach (int cid in childIds)
+        //    {
+        //        int c = cid;
+        //        bool childBusy = db.Hires.Any(h => h.hire_id != excludeHireId &&
+        //            active.Contains(h.status) && h.date == day &&
+        //            h.start_time < end && h.end_time > start &&
+        //            (h.child_id == c || db.HireChilds.Any(x => x.hire_id == h.hire_id && x.child_id == c)));
+        //        if (childBusy) return "child";
+        //    }
+        //    return null;
+        //}
+
+
+
+        // "sitter", "child" ya null (koi takrao nahi). Har bachay ki alag jaanch
+        //YE GEMINI NE DIA
+        public static string FindConflictMany(BabySitterBookingandBabyMinderFypEntities1 db,
+            int babysitterId, List<int> childIds, DateTime date, TimeSpan start, TimeSpan end, int excludeHireId = 0)
         {
             DateTime day = date.Date;
-            string[] active = { "Accepted", "InProgress" };
 
             bool sitterBusy = db.Hires.Any(h => h.hire_id != excludeHireId &&
-                h.babysitter_id == babysitterId && active.Contains(h.status) &&
+                h.babysitter_id == babysitterId &&
+                (h.status == "Accepted" || h.status == "InProgress") &&
                 h.date == day && h.start_time < end && h.end_time > start);
             if (sitterBusy) return "sitter";
 
-            if (childId.HasValue)
+            if (childIds == null || childIds.Count == 0)
+                return null;
+
+            var overlappingHires = db.Hires
+                .Where(h => h.hire_id != excludeHireId &&
+                            (h.status == "Accepted" || h.status == "InProgress") &&
+                            h.date == day &&
+                            h.start_time < end &&
+                            h.end_time > start)
+                .Select(h => new { h.hire_id, h.child_id })
+                .ToList();
+
+            if (overlappingHires.Count == 0)
+                return null;
+
+            var overlappingIds = overlappingHires.Select(x => x.hire_id).ToList();
+
+            var junctionChildIds = new List<int>();
+            foreach (int hid in overlappingIds)
             {
-                int cid = childId.Value;
-                bool childBusy = db.Hires.Any(h => h.hire_id != excludeHireId &&
-                    h.child_id == cid && active.Contains(h.status) &&
-                    h.date == day && h.start_time < end && h.end_time > start);
-                if (childBusy) return "child";
+                int hId = hid;
+                var kids = db.HireChilds
+                    .Where(x => x.hire_id == hId)
+                    .Select(x => x.child_id)
+                    .ToList();
+                junctionChildIds.AddRange(kids);
             }
+
+            foreach (int cid in childIds)
+            {
+                if (junctionChildIds.Contains(cid))
+                    return "child";
+                if (overlappingHires.Any(h => h.child_id.HasValue && h.child_id.Value == cid))
+                    return "child";
+            }
+
             return null;
         }
 
-        // Accept ke baad: usi babysitter ya usi bachay ki baaqi overlapping Pending requests khud Reject
+        //// Purane callers ke liye (ek bachha)
+
+        public static string FindConflict(BabySitterBookingandBabyMinderFypEntities1 db,
+            int babysitterId, int? childId, DateTime date, TimeSpan start, TimeSpan end, int excludeHireId = 0)
+        {
+            var ids = new List<int>();
+            if (childId.HasValue) ids.Add(childId.Value);
+            return FindConflictMany(db, babysitterId, ids, date, start, end, excludeHireId);
+        }
+
+        //// Accept ke baad: usi babysitter ya in bachon ki baaqi overlapping Pending requests khud Reject
+
+        //public static void RejectOverlappingPending(BabySitterBookingandBabyMinderFypEntities1 db, Hire accepted)
+        //{
+        //    DateTime day = ((DateTime)accepted.date).Date;
+        //    TimeSpan st = (TimeSpan)accepted.start_time;
+        //    TimeSpan en = (TimeSpan)accepted.end_time;
+        //    int sitter = (int)accepted.babysitter_id;
+        //    int id = accepted.hire_id;
+        //    var kids = ChildIdsOf(db, id, accepted.child_id);
+
+        //    var others = db.Hires.Where(h => h.hire_id != id && h.status == "Pending" &&
+        //        h.date == day && h.start_time < en && h.end_time > st &&
+        //        (h.babysitter_id == sitter ||
+        //         db.HireChilds.Any(x => x.hire_id == h.hire_id && kids.Contains(x.child_id)))).ToList();
+
+        //    foreach (var o in others)
+        //    {
+        //        o.status = "Rejected";
+        //        o.responded_at = DateTime.Now;
+        //    }
+        //    if (others.Count > 0) db.SaveChanges();
+        //}
+
+        // YE GEMINI NE DIA
         public static void RejectOverlappingPending(BabySitterBookingandBabyMinderFypEntities1 db, Hire accepted)
         {
-            DateTime day = ((DateTime)accepted.date).Date;
-            TimeSpan st = (TimeSpan)accepted.start_time;
-            TimeSpan en = (TimeSpan)accepted.end_time;
-            int sitter = (int)accepted.babysitter_id;
-            int? child = accepted.child_id;
+            if (!accepted.date.HasValue || !accepted.start_time.HasValue || !accepted.end_time.HasValue || !accepted.babysitter_id.HasValue)
+                return;
+
+            DateTime day = accepted.date.Value.Date;
+            TimeSpan st = accepted.start_time.Value;
+            TimeSpan en = accepted.end_time.Value;
+            int sitter = accepted.babysitter_id.Value;
             int id = accepted.hire_id;
 
-            var others = db.Hires.Where(h => h.hire_id != id && h.status == "Pending" &&
-                h.date == day && h.start_time < en && h.end_time > st &&
-                (h.babysitter_id == sitter || (child != null && h.child_id == child))).ToList();
+            var kids = ChildIdsOf(db, id, accepted.child_id);
 
+            // Step 1: Same day + overlapping time wali Pending hires lao (EF easily translates this)
+            var candidateHires = db.Hires
+                .Where(h => h.hire_id != id &&
+                            h.status == "Pending" &&
+                            h.date == day &&
+                            h.start_time < en &&
+                            h.end_time > st)
+                .Select(h => new { h.hire_id, h.babysitter_id, h.child_id })
+                .ToList();
+
+            if (candidateHires.Count == 0) return;
+
+            var candidateIds = candidateHires.Select(x => x.hire_id).ToList();
+
+            // Step 2: Un hires ke HireChilds rows lao
+            var hireChildMap = db.HireChilds
+                .Where(hc => candidateIds.Contains(hc.hire_id))
+                .Select(hc => new { hc.hire_id, hc.child_id })
+                .ToList()
+                .GroupBy(x => x.hire_id)
+                .ToDictionary(g => g.Key, g => g.Select(x => x.child_id).ToList());
+
+            // Step 3: Memory mein exact match karo (no EF constant-entity error)
+            var idsToReject = new List<int>();
+            foreach (var h in candidateHires)
+            {
+                bool sitterMatch = h.babysitter_id == sitter;
+                bool mainChildMatch = h.child_id.HasValue && kids.Contains(h.child_id.Value);
+                bool junctionChildMatch = hireChildMap.TryGetValue(h.hire_id, out var hKids) &&
+                                            hKids.Any(cid => kids.Contains(cid));
+
+                if (sitterMatch || mainChildMatch || junctionChildMatch)
+                    idsToReject.Add(h.hire_id);
+            }
+
+            if (idsToReject.Count == 0) return;
+
+            var others = db.Hires.Where(h => idsToReject.Contains(h.hire_id)).ToList();
             foreach (var o in others)
             {
                 o.status = "Rejected";
                 o.responded_at = DateTime.Now;
             }
-            if (others.Count > 0) db.SaveChanges();
+            db.SaveChanges();
         }
-
 
         public static decimal RateOf(BabySitterBookingandBabyMinderFypEntities1 db, Hire h)
         {
@@ -192,6 +384,76 @@ namespace Final_year_1_project_Api.Models
                     return name + " cannot be accepted: this babysitter takes girls only.";
             }
             return null;
+        }
+
+
+
+        // Kaam: doosri taraf ke liye in-app notice banana (SaveChanges caller karta hai)
+        public static void AddNotice(BabySitterBookingandBabyMinderFypEntities1 db,
+            string role, int userId, string title, string body, int? hireId)
+        {
+            if (body != null && body.Length > 400) body = body.Substring(0, 400);
+            db.AppNotices.Add(new AppNotice
+            {
+                role = role,
+                user_id = userId,
+                title = title,
+                body = body,
+                hire_id = hireId,
+                created_at = DateTime.Now,
+                seen = false
+            });
+        }
+
+
+
+
+        // Kaam: har job ke SAB bachon ke naam ek string mein ("Isra Ali, Hifza Kham"). Do chhoti queries, baqi memory mein
+        public static Dictionary<int, string> ChildNamesMap(BabySitterBookingandBabyMinderFypEntities1 db, List<int> hireIds)
+        {
+            var links = db.HireChilds.Where(x => hireIds.Contains(x.hire_id))
+                          .Select(x => new { x.hire_id, x.child_id }).ToList();
+            var childIds = links.Select(l => l.child_id).Distinct().ToList();
+            var kids = db.Children.Where(c => childIds.Contains(c.child_id))
+                         .Select(c => new { c.child_id, c.name }).ToList();
+            var nameOf = kids.ToDictionary(k => k.child_id, k => k.name);
+
+            var map = new Dictionary<int, string>();
+            foreach (var g in links.GroupBy(l => l.hire_id))
+                map[g.Key] = string.Join(", ", g.Select(l => nameOf.ContainsKey(l.child_id) ? nameOf[l.child_id] : "")
+                                                .Where(n => n.Length > 0));
+            return map;
+        }
+
+        // Kaam: jobs ki fehrist mein har job ka child_name badal kar sab bachon ke naam kar dena
+        public static JArray WithAllChildNames(BabySitterBookingandBabyMinderFypEntities1 db, object rows)
+        {
+            JArray arr = JArray.FromObject(rows);
+            var ids = new List<int>();
+            foreach (JObject o in arr)
+                if (o["hire_id"] != null) ids.Add((int)o["hire_id"]);
+
+            var names = ChildNamesMap(db, ids);
+            foreach (JObject o in arr)
+            {
+                if (o["hire_id"] == null) continue;
+                int id = (int)o["hire_id"];
+                if (names.ContainsKey(id) && names[id].Length > 0) o["child_name"] = names[id];
+            }
+            return arr;
+        }
+
+        // Kaam: wohi, ek job ke liye (GetJob)
+        public static JObject WithAllChildNamesOne(BabySitterBookingandBabyMinderFypEntities1 db, object row)
+        {
+            JObject o = JObject.FromObject(row);
+            if (o["hire_id"] != null)
+            {
+                int id = (int)o["hire_id"];
+                var names = ChildNamesMap(db, new List<int> { id });
+                if (names.ContainsKey(id) && names[id].Length > 0) o["child_name"] = names[id];
+            }
+            return o;
         }
 
     }

@@ -69,6 +69,10 @@ namespace Final_year_1_project_Api.Controllers
 
         string StatusText(int babysitterId)
         {
+            bool onBreak = db.Babysitters.Where(b => b.babysitter_id == babysitterId).Select(b => b.on_break).FirstOrDefault();
+            if (onBreak) return "On a break";
+
+
             if (db.Hires.Any(h => h.babysitter_id == babysitterId && h.status == "InProgress"))
                 return "On a job right now";
 

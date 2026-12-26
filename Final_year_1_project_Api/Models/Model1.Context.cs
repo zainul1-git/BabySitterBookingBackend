@@ -48,5 +48,10 @@ namespace Final_year_1_project_Api.Models
         public DbSet<BlockedBabysitter> BlockedBabysitters { get; set; }
         public DbSet<FavouriteBabysitter> FavouriteBabysitters { get; set; }
         public DbSet<ExtensionRequest> ExtensionRequests { get; set; }
+        public DbSet<OffDay> OffDays { get; set; }
+        public DbSet<HireChild> HireChilds { get; set; }
+        public DbSet<AppNotice> AppNotices { get; set; }
+        public DbSet<CancellationFee> CancellationFees { get; set; }
+        public DbSet<SubstituteRequest> SubstituteRequests { get; set; }
     }
 }

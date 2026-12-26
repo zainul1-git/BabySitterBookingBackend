@@ -21,6 +21,9 @@ namespace Final_year_1_project_Api.Models
             this.FeedSessions = new HashSet<FeedSession>();
             this.JobTasks = new HashSet<JobTask>();
             this.ExtensionRequests = new HashSet<ExtensionRequest>();
+            this.HireChilds = new HashSet<HireChild>();
+            this.CancellationFees = new HashSet<CancellationFee>();
+            this.SubstituteRequests = new HashSet<SubstituteRequest>();
         }
     
         public int hire_id { get; set; }
@@ -46,6 +49,10 @@ namespace Final_year_1_project_Api.Models
         public Nullable<double> job_lat { get; set; }
         public Nullable<double> job_lng { get; set; }
         public string job_address { get; set; }
+        public string cancelled_by { get; set; }
+        public string cancel_reason { get; set; }
+        public Nullable<System.DateTime> cancelled_at { get; set; }
+        public Nullable<int> original_babysitter_id { get; set; }
     
         public virtual Babysitter Babysitter { get; set; }
         public virtual Parent Parent { get; set; }
@@ -55,5 +62,8 @@ namespace Final_year_1_project_Api.Models
         public virtual ICollection<FeedSession> FeedSessions { get; set; }
         public virtual ICollection<JobTask> JobTasks { get; set; }
         public virtual ICollection<ExtensionRequest> ExtensionRequests { get; set; }
+        public virtual ICollection<HireChild> HireChilds { get; set; }
+        public virtual ICollection<CancellationFee> CancellationFees { get; set; }
+        public virtual ICollection<SubstituteRequest> SubstituteRequests { get; set; }
     }
 }

@@ -5,6 +5,7 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Cors;
+using System.Collections.Generic;
 
 namespace Final_year_1_project_Api.Controllers
 {
@@ -26,7 +27,7 @@ namespace Final_year_1_project_Api.Controllers
         // POST /api/Cry/Detected?childId=8
         [HttpPost]
         [Route("Detected")]
-        public HttpResponseMessage Detected(int childId)
+        public HttpResponseMessage Detected(int childId, bool test = false)
         {
             try
             {
@@ -59,7 +60,8 @@ namespace Final_year_1_project_Api.Controllers
                     detected_at = DateTime.Now,
                     status = "Alerting",
                     step = 0,
-                    step_started_at = DateTime.Now
+                    step_started_at = DateTime.Now,
+                    is_test = test,
                 };
                 db.CryEvents.Add(ev);
                 db.SaveChanges();
@@ -147,6 +149,7 @@ public HttpResponseMessage Latest(int childId)
                     child_id = childId,
                     detected_at = DateTime.Now,
                     status = "Calming",
+                    is_test = true,
 
                     // step = CryHelper.BuildChain(db, childId).Count,
 
@@ -364,6 +367,115 @@ public HttpResponseMessage Latest(int childId)
             }
         }
 
+
+
+
+
+        static string Outcome(CryEvent e)
+        {
+            if (!string.IsNullOrEmpty(e.accepted_by)) return "Answered by " + e.accepted_by;
+            if (e.status == "Alerting") return "Alert in progress";
+            return "Nobody answered";
+        }
+
+        // Ek job ke dauran rone ki ginti aur fehrist
+        // GET /api/Cry/ForJob?hireId=5&parentId=16
+        [HttpGet]
+        [Route("ForJob")]
+        public HttpResponseMessage ForJob(int hireId, int parentId)
+        {
+            try
+            {
+                var hire = db.Hires.Find(hireId);
+                if (hire == null)
+                    return Request.CreateResponse(HttpStatusCode.NotFound, "Job not found");
+
+                var owners = CryHelper.FamilyOwnerIds(db, parentId);
+                if (hire.parent_id == null || !owners.Contains(hire.parent_id.Value))
+                    return Request.CreateResponse(HttpStatusCode.Forbidden, "Not allowed");
+
+                if (hire.started_at == null)
+                    return Request.CreateResponse(HttpStatusCode.OK, new { count = 0, events = new List<object>() });
+
+                DateTime from = hire.started_at.Value;
+                DateTime to = hire.completed_at ?? DateTime.Now;
+                var kids = JobHelper.ChildIdsOf(db, hire.hire_id, hire.child_id);
+
+                var events = db.CryEvents
+                    .Where(e => kids.Contains(e.child_id) && !e.is_test && e.detected_at >= from && e.detected_at <= to)
+                    .OrderBy(e => e.detected_at).ToList();
+                var names = db.Children.Where(c => kids.Contains(c.child_id)).ToDictionary(c => c.child_id, c => c.name);
+
+                var list = events.Select(e => new
+                {
+                    e.event_id,
+                    e.detected_at,
+                    child_name = names.ContainsKey(e.child_id) ? names[e.child_id] : "",
+                    outcome = Outcome(e)
+                }).ToList();
+
+                return Request.CreateResponse(HttpStatusCode.OK, new { count = list.Count, events = list });
+            }
+            catch (Exception ex)
+            {
+                return Request.CreateResponse(HttpStatusCode.InternalServerError, Unwrap(ex));
+            }
+        }
+
+        // Ek bachay ki saari purani alerts, aur us waqt kaun si babysitter job par thi
+        // GET /api/Cry/History?parentId=16&childId=8
+        [HttpGet]
+        [Route("History")]
+        public HttpResponseMessage History(int parentId, int childId)
+        {
+            try
+            {
+                if (!CryHelper.CanManageChild(db, parentId, childId))
+                    return Request.CreateResponse(HttpStatusCode.Forbidden, "Not allowed");
+
+                string childName = db.Children.Where(c => c.child_id == childId).Select(c => c.name).FirstOrDefault();
+                var events = db.CryEvents.Where(e => e.child_id == childId && !e.is_test)
+                               .OrderByDescending(e => e.detected_at).Take(100).ToList();
+
+                //var jobs = db.Hires
+                //    .Where(h => h.started_at != null &&
+                //                (h.child_id == childId || db.HireChilds.Any(x => x.hire_id == h.hire_id && x.child_id == childId)))
+                //    .Select(h => new { h.babysitter_id, h.started_at, h.completed_at }).ToList();
+
+
+                // Step 1: is bachay ki jobs ki ids (junction table se, seedhi query)
+                var hireIdsOfChild = db.HireChilds.Where(x => x.child_id == childId).Select(x => x.hire_id).ToList();
+
+                // Step 2: un jobs ki tafseel (List<int>.Contains EF mein theek chalta hai)
+                var jobs = db.Hires
+                    .Where(h => h.started_at != null && (h.child_id == childId || hireIdsOfChild.Contains(h.hire_id)))
+                    .Select(h => new { h.babysitter_id, h.started_at, h.completed_at }).ToList();
+
+
+                var sitterIds = jobs.Select(j => (int)j.babysitter_id).Distinct().ToList();
+                var sitterNames = db.Babysitters.Where(b => sitterIds.Contains(b.babysitter_id))
+                                    .ToDictionary(b => b.babysitter_id, b => b.full_name);
+
+                var list = events.Select(e =>
+                {
+                    var job = jobs.FirstOrDefault(j => j.started_at <= e.detected_at &&
+                                                       e.detected_at <= (j.completed_at ?? DateTime.Now));
+                    string sitter = null;
+                    if (job != null)
+                    {
+                        int sid = (int)job.babysitter_id;
+                        sitter = sitterNames.ContainsKey(sid) ? sitterNames[sid] : null;
+                    }
+                    return new { e.event_id, e.detected_at, child_name = childName, outcome = Outcome(e), babysitter_name = sitter };
+                }).ToList();
+
+                return Request.CreateResponse(HttpStatusCode.OK, new { child_name = childName, total = list.Count, events = list });
+            }
+            catch (Exception ex)
+            {
+                return Request.CreateResponse(HttpStatusCode.InternalServerError, Unwrap(ex));
+            }
+        }
 
 
 

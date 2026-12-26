@@ -948,6 +948,8 @@ namespace Final_year_1_project_Api.Controllers
                 string targetDayFull = startDate.DayOfWeek.ToString();
                 string targetDayShort = startDate.ToString("ddd");
 
+                DateTime dayOnly = startDate.Date; // jis time wo off ho kisi parent ko babysitter show na ho uski availability,  jo break par hai wo kisi ko nahi dikhti
+
                 int me = parentId ?? 0;
                 var familyIds = CryHelper.FamilyOwnerIds(db, me);
                 var blockedIds = db.BlockedBabysitters.Where(x => x.parent_id == me).Select(x => x.babysitter_id).ToList();
@@ -966,6 +968,12 @@ namespace Final_year_1_project_Api.Controllers
 
                 // block ki hui babysitters nahi hire kar saky
                 query = query.Where(b => !blockedIds.Contains(b.babysitter_id));
+
+                // jo break par hai wo kisi ko nahi dikhti
+                query = query.Where(b => !b.on_break);
+
+                // badli ke profile search mein nahi aate, koi unhein seedha hire nahi kar sakta
+                query = query.Where(b => b.main_babysitter_id == null);
 
                 if (availabilityType == "oneDay")
                 {
@@ -1013,6 +1021,30 @@ namespace Final_year_1_project_Api.Controllers
                         review_count = db.Ratings.Count(r => r.babysitter_id == b.babysitter_id)
                     })
                     .ToList();
+
+
+
+                // off din: usi din (ya repeat search ke chune hue dinon mein) jin ki chhutti ho
+                var rawIds = raw.Select(x => x.babysitter_id).ToList();
+                DateTime rangeStart = startDate.Date;
+                DateTime rangeEnd = (availabilityType == "repeat" ? endDate : startDate).Date;
+                var offRows = db.OffDays
+                    .Where(o => rawIds.Contains(o.babysitter_id) && o.off_date >= rangeStart && o.off_date <= rangeEnd)
+                    .Select(o => new { o.babysitter_id, o.off_date })
+                    .ToList();
+
+                var offIds = new HashSet<int>();
+                foreach (var o in offRows)
+                {
+                    bool hits = true;
+                    if (availabilityType == "repeat" && selectedDays.Any())
+                    {
+                        string full = o.off_date.DayOfWeek.ToString();
+                        hits = selectedDays.Contains(full) || selectedDays.Contains(full.Substring(0, 3));
+                    }
+                    if (hits) offIds.Add(o.babysitter_id);
+                }
+                raw = raw.Where(x => !offIds.Contains(x.babysitter_id)).ToList();
 
                 // review nahi = nayi babysitter = 5.0
                 var sitters = raw.Select(s => new
@@ -1080,6 +1112,13 @@ namespace Final_year_1_project_Api.Controllers
                             h.status == "InProgress" &&
                             (h.parent_id == null || !familyIds.Contains(h.parent_id.Value))))
                         .Where(b => !blockedIds.Contains(b.babysitter_id))
+
+                        .Where(b => !b.on_break) // jo break pe ho wo kisi parent ko show na ho 
+
+                        .Where(b => b.main_babysitter_id == null) // badli ke profile search mein nahi aate, koi unhein seedha hire nahi kar sakta
+
+.Where(b => !db.OffDays.Any(o => o.babysitter_id == b.babysitter_id && o.off_date == dayOnly))
+
                         .Select(b => new
                         {
                             b.babysitter_id,
@@ -1116,6 +1155,8 @@ namespace Final_year_1_project_Api.Controllers
                     .OrderByDescending(s => s.is_favourite)
                     .ThenByDescending(s => s.AvgRating)
                     .ToList();
+
+                   
 
                     return Ok(fallbackSitters);
                 }

@@ -32,6 +32,10 @@
     <NavigationProperty Name="BlockedBabysitters" Relationship="BabySitterBookingandBabyMinderFypModel.FK__BlockedBa__babys__01D345B0" FromRole="Babysitter" ToRole="BlockedBabysitter" />
     <NavigationProperty Name="FavouriteBabysitters" Relationship="BabySitterBookingandBabyMinderFypModel.FK__Favourite__babys__7C1A6C5A" FromRole="Babysitter" ToRole="FavouriteBabysitter" />
     <Property Name="child_gender_pref" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="false" />
+    <Property Name="on_break" Type="Boolean" Nullable="false" />
+    <NavigationProperty Name="OffDays" Relationship="BabySitterBookingandBabyMinderFypModel.FK__OffDay__babysitt__16CE6296" FromRole="Babysitter" ToRole="OffDay" />
+    <Property Name="main_babysitter_id" Type="Int32" />
+    <Property Name="relation" Type="String" MaxLength="30" FixedLength="false" Unicode="false" />
   </EntityType>
   <EntityType Name="Child">
     <Key>
@@ -55,6 +59,7 @@
     <NavigationProperty Name="LiveSessions" Relationship="BabySitterBookingandBabyMinderFypModel.FK__LiveSessi__child__339FAB6E" FromRole="Child" ToRole="LiveSession" />
     <NavigationProperty Name="CryEvents" Relationship="BabySitterBookingandBabyMinderFypModel.FK__CryEvent__child___42E1EEFE" FromRole="Child" ToRole="CryEvent" />
     <NavigationProperty Name="ChildGuardians" Relationship="BabySitterBookingandBabyMinderFypModel.FK__ChildGuar__child__690797E6" FromRole="Child" ToRole="ChildGuardian" />
+    <NavigationProperty Name="HireChilds" Relationship="BabySitterBookingandBabyMinderFypModel.FK__HireChild__child__1B9317B3" FromRole="Child" ToRole="HireChild" />
   </EntityType>
   <EntityType Name="Hire">
     <Key>
@@ -91,6 +96,13 @@
     <Property Name="job_lat" Type="Double" />
     <Property Name="job_lng" Type="Double" />
     <Property Name="job_address" Type="String" MaxLength="200" FixedLength="false" Unicode="false" />
+    <NavigationProperty Name="HireChilds" Relationship="BabySitterBookingandBabyMinderFypModel.FK__HireChild__hire___1A9EF37A" FromRole="Hire" ToRole="HireChild" />
+    <Property Name="cancelled_by" Type="String" MaxLength="10" FixedLength="false" Unicode="false" />
+    <Property Name="cancel_reason" Type="String" MaxLength="300" FixedLength="false" Unicode="false" />
+    <Property Name="cancelled_at" Type="DateTime" Precision="3" />
+    <NavigationProperty Name="CancellationFees" Relationship="BabySitterBookingandBabyMinderFypModel.FK__Cancellat__hire___214BF109" FromRole="Hire" ToRole="CancellationFee" />
+    <Property Name="original_babysitter_id" Type="Int32" />
+    <NavigationProperty Name="SubstituteRequests" Relationship="BabySitterBookingandBabyMinderFypModel.FK__Substitut__hire___29E1370A" FromRole="Hire" ToRole="SubstituteRequest" />
   </EntityType>
   <EntityType Name="Parent">
     <Key>
@@ -393,6 +405,31 @@
       <End Role="Hire" EntitySet="Hires" />
       <End Role="ExtensionRequest" EntitySet="ExtensionRequests" />
     </AssociationSet>
+    <EntitySet Name="OffDays" EntityType="BabySitterBookingandBabyMinderFypModel.OffDay" />
+    <AssociationSet Name="FK__OffDay__babysitt__16CE6296" Association="BabySitterBookingandBabyMinderFypModel.FK__OffDay__babysitt__16CE6296">
+      <End Role="Babysitter" EntitySet="Babysitters" />
+      <End Role="OffDay" EntitySet="OffDays" />
+    </AssociationSet>
+    <EntitySet Name="HireChilds" EntityType="BabySitterBookingandBabyMinderFypModel.HireChild" />
+    <AssociationSet Name="FK__HireChild__child__1B9317B3" Association="BabySitterBookingandBabyMinderFypModel.FK__HireChild__child__1B9317B3">
+      <End Role="Child" EntitySet="Children" />
+      <End Role="HireChild" EntitySet="HireChilds" />
+    </AssociationSet>
+    <AssociationSet Name="FK__HireChild__hire___1A9EF37A" Association="BabySitterBookingandBabyMinderFypModel.FK__HireChild__hire___1A9EF37A">
+      <End Role="Hire" EntitySet="Hires" />
+      <End Role="HireChild" EntitySet="HireChilds" />
+    </AssociationSet>
+    <EntitySet Name="AppNotices" EntityType="BabySitterBookingandBabyMinderFypModel.AppNotice" />
+    <EntitySet Name="CancellationFees" EntityType="BabySitterBookingandBabyMinderFypModel.CancellationFee" />
+    <AssociationSet Name="FK__Cancellat__hire___214BF109" Association="BabySitterBookingandBabyMinderFypModel.FK__Cancellat__hire___214BF109">
+      <End Role="Hire" EntitySet="Hires" />
+      <End Role="CancellationFee" EntitySet="CancellationFees" />
+    </AssociationSet>
+    <EntitySet Name="SubstituteRequests" EntityType="BabySitterBookingandBabyMinderFypModel.SubstituteRequest" />
+    <AssociationSet Name="FK__Substitut__hire___29E1370A" Association="BabySitterBookingandBabyMinderFypModel.FK__Substitut__hire___29E1370A">
+      <End Role="Hire" EntitySet="Hires" />
+      <End Role="SubstituteRequest" EntitySet="SubstituteRequests" />
+    </AssociationSet>
   </EntityContainer>
   <Association Name="FK_Hire_Child">
     <End Type="BabySitterBookingandBabyMinderFypModel.Child" Role="Child" Multiplicity="0..1" />
@@ -667,6 +704,7 @@
     <Property Name="accepted_by" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
     <Property Name="closed_at" Type="DateTime" Precision="3" />
     <NavigationProperty Name="Child" Relationship="BabySitterBookingandBabyMinderFypModel.FK__CryEvent__child___42E1EEFE" FromRole="CryEvent" ToRole="Child" />
+    <Property Name="is_test" Type="Boolean" Nullable="false" />
   </EntityType>
   <EntityType Name="FamilyMember">
     <Key>
@@ -989,6 +1027,140 @@
         <PropertyRef Name="hire_id" />
       </Principal>
       <Dependent Role="ExtensionRequest">
+        <PropertyRef Name="hire_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityType Name="OffDay">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="babysitter_id" Type="Int32" Nullable="false" />
+    <Property Name="off_date" Type="DateTime" Nullable="false" Precision="0" />
+    <Property Name="created_at" Type="DateTime" Nullable="false" Precision="3" />
+    <NavigationProperty Name="Babysitter" Relationship="BabySitterBookingandBabyMinderFypModel.FK__OffDay__babysitt__16CE6296" FromRole="OffDay" ToRole="Babysitter" />
+  </EntityType>
+  <Association Name="FK__OffDay__babysitt__16CE6296">
+    <End Type="BabySitterBookingandBabyMinderFypModel.Babysitter" Role="Babysitter" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Type="BabySitterBookingandBabyMinderFypModel.OffDay" Role="OffDay" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Babysitter">
+        <PropertyRef Name="babysitter_id" />
+      </Principal>
+      <Dependent Role="OffDay">
+        <PropertyRef Name="babysitter_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityType Name="HireChild">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="hire_id" Type="Int32" Nullable="false" />
+    <Property Name="child_id" Type="Int32" Nullable="false" />
+    <NavigationProperty Name="Child" Relationship="BabySitterBookingandBabyMinderFypModel.FK__HireChild__child__1B9317B3" FromRole="HireChild" ToRole="Child" />
+    <NavigationProperty Name="Hire" Relationship="BabySitterBookingandBabyMinderFypModel.FK__HireChild__hire___1A9EF37A" FromRole="HireChild" ToRole="Hire" />
+  </EntityType>
+  <Association Name="FK__HireChild__child__1B9317B3">
+    <End Type="BabySitterBookingandBabyMinderFypModel.Child" Role="Child" Multiplicity="1" />
+    <End Type="BabySitterBookingandBabyMinderFypModel.HireChild" Role="HireChild" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Child">
+        <PropertyRef Name="child_id" />
+      </Principal>
+      <Dependent Role="HireChild">
+        <PropertyRef Name="child_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__HireChild__hire___1A9EF37A">
+    <End Type="BabySitterBookingandBabyMinderFypModel.Hire" Role="Hire" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Type="BabySitterBookingandBabyMinderFypModel.HireChild" Role="HireChild" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Hire">
+        <PropertyRef Name="hire_id" />
+      </Principal>
+      <Dependent Role="HireChild">
+        <PropertyRef Name="hire_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityType Name="AppNotice">
+    <Key>
+      <PropertyRef Name="notice_id" />
+    </Key>
+    <Property Name="notice_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="role" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="false" />
+    <Property Name="user_id" Type="Int32" Nullable="false" />
+    <Property Name="title" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
+    <Property Name="body" Type="String" Nullable="false" MaxLength="400" FixedLength="false" Unicode="false" />
+    <Property Name="hire_id" Type="Int32" />
+    <Property Name="created_at" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="seen" Type="Boolean" Nullable="false" />
+  </EntityType>
+  <EntityType Name="CancellationFee">
+    <Key>
+      <PropertyRef Name="fee_id" />
+    </Key>
+    <Property Name="fee_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="hire_id" Type="Int32" Nullable="false" />
+    <Property Name="payer_role" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="false" />
+    <Property Name="payer_id" Type="Int32" Nullable="false" />
+    <Property Name="receiver_role" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="false" />
+    <Property Name="receiver_id" Type="Int32" Nullable="false" />
+    <Property Name="amount" Type="Decimal" Nullable="false" Precision="10" Scale="2" />
+    <Property Name="status" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="false" />
+    <Property Name="method" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+    <Property Name="reference" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="created_at" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="paid_at" Type="DateTime" Precision="3" />
+    <Property Name="confirmed_at" Type="DateTime" Precision="3" />
+    <NavigationProperty Name="Hire" Relationship="BabySitterBookingandBabyMinderFypModel.FK__Cancellat__hire___214BF109" FromRole="CancellationFee" ToRole="Hire" />
+  </EntityType>
+  <Association Name="FK__Cancellat__hire___214BF109">
+    <End Type="BabySitterBookingandBabyMinderFypModel.Hire" Role="Hire" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Type="BabySitterBookingandBabyMinderFypModel.CancellationFee" Role="CancellationFee" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Hire">
+        <PropertyRef Name="hire_id" />
+      </Principal>
+      <Dependent Role="CancellationFee">
+        <PropertyRef Name="hire_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityType Name="SubstituteRequest">
+    <Key>
+      <PropertyRef Name="req_id" />
+    </Key>
+    <Property Name="req_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="hire_id" Type="Int32" Nullable="false" />
+    <Property Name="from_babysitter_id" Type="Int32" Nullable="false" />
+    <Property Name="substitute_id" Type="Int32" Nullable="false" />
+    <Property Name="reason" Type="String" Nullable="false" MaxLength="300" FixedLength="false" Unicode="false" />
+    <Property Name="status" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="false" />
+    <Property Name="created_at" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="responded_at" Type="DateTime" Precision="3" />
+    <NavigationProperty Name="Hire" Relationship="BabySitterBookingandBabyMinderFypModel.FK__Substitut__hire___29E1370A" FromRole="SubstituteRequest" ToRole="Hire" />
+  </EntityType>
+  <Association Name="FK__Substitut__hire___29E1370A">
+    <End Type="BabySitterBookingandBabyMinderFypModel.Hire" Role="Hire" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Type="BabySitterBookingandBabyMinderFypModel.SubstituteRequest" Role="SubstituteRequest" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Hire">
+        <PropertyRef Name="hire_id" />
+      </Principal>
+      <Dependent Role="SubstituteRequest">
         <PropertyRef Name="hire_id" />
       </Dependent>
     </ReferentialConstraint>

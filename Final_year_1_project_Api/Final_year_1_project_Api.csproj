@@ -151,21 +151,29 @@
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="App_Start\WebApiConfig.cs" />
     <Compile Include="Controllers\AuthController.cs" />
+    <Compile Include="Controllers\AvailabilityController.cs" />
     <Compile Include="Controllers\CalmingController.cs" />
+    <Compile Include="Controllers\CancelController.cs" />
     <Compile Include="Controllers\CryController.cs" />
     <Compile Include="Controllers\ExtensionController.cs" />
     <Compile Include="Controllers\FamilyController.cs" />
+    <Compile Include="Controllers\FeeController.cs" />
     <Compile Include="Controllers\FeedController.cs" />
     <Compile Include="Controllers\HireController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\LiveController.cs" />
+    <Compile Include="Controllers\NoticeController.cs" />
     <Compile Include="Controllers\PaymentController.cs" />
     <Compile Include="Controllers\PrefsController.cs" />
     <Compile Include="Controllers\StatusController.cs" />
+    <Compile Include="Controllers\SubstituteController.cs" />
     <Compile Include="Controllers\TaskController.cs" />
     <Compile Include="Controllers\ValuesController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
+    </Compile>
+    <Compile Include="Models\AppNotice.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\AvailabilitySlot.cs" />
     <Compile Include="Models\Babysitter.cs">
@@ -180,6 +188,11 @@
     <Compile Include="Models\CalmingVideo.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="Models\CancelHelper.cs" />
+    <Compile Include="Models\CancellationFee.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\CancelPolicy.cs" />
     <Compile Include="Models\Child.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
@@ -209,7 +222,11 @@
     <Compile Include="Models\FeedSession.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="Models\FeeHelper.cs" />
     <Compile Include="Models\Hire.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\HireChild.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\HireModels.cs" />
@@ -235,6 +252,9 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Model1.edmx</DependentUpon>
     </Compile>
+    <Compile Include="Models\OffDay.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
     <Compile Include="Models\Parent.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
@@ -255,6 +275,9 @@
     </Compile>
     <Compile Include="Models\SetAvailabiltyModel.cs" />
     <Compile Include="Models\SlotModel.cs" />
+    <Compile Include="Models\SubstituteRequest.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
     <Compile Include="Models\TaskLog.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>

@@ -66,7 +66,9 @@ namespace Final_year_1_project_Api.Controllers
             int? cid = hire.child_id;
             int thisId = hire.hire_id;
 
-            string clash = JobHelper.FindConflict(db, sid, cid, day, curEnd, newEnd, thisId);
+            //string clash = JobHelper.FindConflict(db, sid, cid, day, curEnd, newEnd, thisId);
+
+            string clash = JobHelper.FindConflictMany(db, sid, JobHelper.ChildIdsOf(db, thisId, cid), day, curEnd, newEnd, thisId);
             if (clash == "sitter")
             {
                 TimeSpan? next = db.Hires

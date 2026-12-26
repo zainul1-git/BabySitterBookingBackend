@@ -1,5 +1,18 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Schema Namespace="BabySitterBookingandBabyMinderFypModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2008" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+  <EntityType Name="AppNotice">
+    <Key>
+      <PropertyRef Name="notice_id" />
+    </Key>
+    <Property Name="notice_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="role" Type="varchar" MaxLength="10" Nullable="false" />
+    <Property Name="user_id" Type="int" Nullable="false" />
+    <Property Name="title" Type="varchar" MaxLength="100" Nullable="false" />
+    <Property Name="body" Type="varchar" MaxLength="400" Nullable="false" />
+    <Property Name="hire_id" Type="int" />
+    <Property Name="created_at" Type="datetime" Nullable="false" />
+    <Property Name="seen" Type="bit" Nullable="false" />
+  </EntityType>
   <EntityType Name="Babysitter">
     <Key>
       <PropertyRef Name="babysitter_id" />
@@ -24,6 +37,9 @@
     <Property Name="longitude" Type="float" />
     <Property Name="radius_km" Type="float" />
     <Property Name="child_gender_pref" Type="varchar" MaxLength="10" Nullable="false" />
+    <Property Name="on_break" Type="bit" Nullable="false" />
+    <Property Name="main_babysitter_id" Type="int" />
+    <Property Name="relation" Type="varchar" MaxLength="30" />
   </EntityType>
   <EntityType Name="BabysitterRecommendation">
     <Key>
@@ -53,6 +69,24 @@
     <Property Name="parent_id" Type="int" Nullable="false" />
     <Property Name="video_filename" Type="varchar" MaxLength="255" Nullable="false" />
     <Property Name="uploaded_at" Type="datetime" Nullable="false" />
+  </EntityType>
+  <EntityType Name="CancellationFee">
+    <Key>
+      <PropertyRef Name="fee_id" />
+    </Key>
+    <Property Name="fee_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="hire_id" Type="int" Nullable="false" />
+    <Property Name="payer_role" Type="varchar" MaxLength="10" Nullable="false" />
+    <Property Name="payer_id" Type="int" Nullable="false" />
+    <Property Name="receiver_role" Type="varchar" MaxLength="10" Nullable="false" />
+    <Property Name="receiver_id" Type="int" Nullable="false" />
+    <Property Name="amount" Type="decimal" Precision="10" Scale="2" Nullable="false" />
+    <Property Name="status" Type="varchar" MaxLength="10" Nullable="false" />
+    <Property Name="method" Type="varchar" MaxLength="20" />
+    <Property Name="reference" Type="varchar" MaxLength="50" />
+    <Property Name="created_at" Type="datetime" Nullable="false" />
+    <Property Name="paid_at" Type="datetime" />
+    <Property Name="confirmed_at" Type="datetime" />
   </EntityType>
   <EntityType Name="Child">
     <Key>
@@ -92,6 +126,7 @@
     <Property Name="step_started_at" Type="datetime" Nullable="false" />
     <Property Name="accepted_by" Type="varchar" MaxLength="100" />
     <Property Name="closed_at" Type="datetime" />
+    <Property Name="is_test" Type="bit" Nullable="false" />
   </EntityType>
   <EntityType Name="ExtensionRequest">
     <Key>
@@ -189,6 +224,18 @@
     <Property Name="job_lat" Type="float" />
     <Property Name="job_lng" Type="float" />
     <Property Name="job_address" Type="varchar" MaxLength="200" />
+    <Property Name="cancelled_by" Type="varchar" MaxLength="10" />
+    <Property Name="cancel_reason" Type="varchar" MaxLength="300" />
+    <Property Name="cancelled_at" Type="datetime" />
+    <Property Name="original_babysitter_id" Type="int" />
+  </EntityType>
+  <EntityType Name="HireChild">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="hire_id" Type="int" Nullable="false" />
+    <Property Name="child_id" Type="int" Nullable="false" />
   </EntityType>
   <EntityType Name="JobTask">
     <Key>
@@ -212,6 +259,15 @@
     <Property Name="requested_at" Type="datetime" Nullable="false" />
     <Property Name="joined_at" Type="datetime" />
     <Property Name="ended_at" Type="datetime" />
+  </EntityType>
+  <EntityType Name="OffDay">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="babysitter_id" Type="int" Nullable="false" />
+    <Property Name="off_date" Type="date" Nullable="false" />
+    <Property Name="created_at" Type="datetime" Nullable="false" />
   </EntityType>
   <EntityType Name="Parent">
     <Key>
@@ -277,6 +333,19 @@
     <Property Name="day" Type="varchar" MaxLength="10" />
     <Property Name="start_time" Type="time" Precision="7" />
     <Property Name="end_time" Type="time" Precision="7" />
+  </EntityType>
+  <EntityType Name="SubstituteRequest">
+    <Key>
+      <PropertyRef Name="req_id" />
+    </Key>
+    <Property Name="req_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="hire_id" Type="int" Nullable="false" />
+    <Property Name="from_babysitter_id" Type="int" Nullable="false" />
+    <Property Name="substitute_id" Type="int" Nullable="false" />
+    <Property Name="reason" Type="varchar" MaxLength="300" Nullable="false" />
+    <Property Name="status" Type="varchar" MaxLength="10" Nullable="false" />
+    <Property Name="created_at" Type="datetime" Nullable="false" />
+    <Property Name="responded_at" Type="datetime" />
   </EntityType>
   <EntityType Name="TaskLog">
     <Key>
@@ -357,6 +426,20 @@
       </Principal>
       <Dependent Role="CalmingVideo">
         <PropertyRef Name="parent_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Cancellat__hire___214BF109">
+    <End Role="Hire" Type="Self.Hire" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="CancellationFee" Type="Self.CancellationFee" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Hire">
+        <PropertyRef Name="hire_id" />
+      </Principal>
+      <Dependent Role="CancellationFee">
+        <PropertyRef Name="hire_id" />
       </Dependent>
     </ReferentialConstraint>
   </Association>
@@ -560,6 +643,32 @@
       </Dependent>
     </ReferentialConstraint>
   </Association>
+  <Association Name="FK__HireChild__child__1B9317B3">
+    <End Role="Child" Type="Self.Child" Multiplicity="1" />
+    <End Role="HireChild" Type="Self.HireChild" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Child">
+        <PropertyRef Name="child_id" />
+      </Principal>
+      <Dependent Role="HireChild">
+        <PropertyRef Name="child_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__HireChild__hire___1A9EF37A">
+    <End Role="Hire" Type="Self.Hire" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="HireChild" Type="Self.HireChild" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Hire">
+        <PropertyRef Name="hire_id" />
+      </Principal>
+      <Dependent Role="HireChild">
+        <PropertyRef Name="hire_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
   <Association Name="FK__LiveSessi__child__339FAB6E">
     <End Role="Child" Type="Self.Child" Multiplicity="1" />
     <End Role="LiveSession" Type="Self.LiveSession" Multiplicity="*" />
@@ -581,6 +690,20 @@
       </Principal>
       <Dependent Role="LiveSession">
         <PropertyRef Name="parent_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__OffDay__babysitt__16CE6296">
+    <End Role="Babysitter" Type="Self.Babysitter" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="OffDay" Type="Self.OffDay" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Babysitter">
+        <PropertyRef Name="babysitter_id" />
+      </Principal>
+      <Dependent Role="OffDay">
+        <PropertyRef Name="babysitter_id" />
       </Dependent>
     </ReferentialConstraint>
   </Association>
@@ -694,6 +817,20 @@
       </Dependent>
     </ReferentialConstraint>
   </Association>
+  <Association Name="FK__Substitut__hire___29E1370A">
+    <End Role="Hire" Type="Self.Hire" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="SubstituteRequest" Type="Self.SubstituteRequest" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Hire">
+        <PropertyRef Name="hire_id" />
+      </Principal>
+      <Dependent Role="SubstituteRequest">
+        <PropertyRef Name="hire_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
   <Association Name="FK_Hire_Child">
     <End Role="Child" Type="Self.Child" Multiplicity="0..1" />
     <End Role="Hire" Type="Self.Hire" Multiplicity="*" />
@@ -747,10 +884,12 @@
     </ReferentialConstraint>
   </Association>
   <EntityContainer Name="BabySitterBookingandBabyMinderFypModelStoreContainer">
+    <EntitySet Name="AppNotice" EntityType="Self.AppNotice" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Babysitter" EntityType="Self.Babysitter" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="BabysitterRecommendation" EntityType="Self.BabysitterRecommendation" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="BlockedBabysitter" EntityType="Self.BlockedBabysitter" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="CalmingVideo" EntityType="Self.CalmingVideo" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="CancellationFee" EntityType="Self.CancellationFee" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Child" EntityType="Self.Child" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="ChildGuardian" EntityType="Self.ChildGuardian" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="CryEvent" EntityType="Self.CryEvent" Schema="dbo" store:Type="Tables" />
@@ -761,14 +900,17 @@
     <EntitySet Name="FeedClip" EntityType="Self.FeedClip" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="FeedSession" EntityType="Self.FeedSession" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Hire" EntityType="Self.Hire" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="HireChild" EntityType="Self.HireChild" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="JobTask" EntityType="Self.JobTask" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="LiveSession" EntityType="Self.LiveSession" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="OffDay" EntityType="Self.OffDay" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Parent" EntityType="Self.Parent" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="ParentLink" EntityType="Self.ParentLink" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="ParentRating" EntityType="Self.ParentRating" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="ParentStatus" EntityType="Self.ParentStatus" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Rating" EntityType="Self.Rating" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Schedule" EntityType="Self.Schedule" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="SubstituteRequest" EntityType="Self.SubstituteRequest" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="TaskLog" EntityType="Self.TaskLog" Schema="dbo" store:Type="Tables" />
     <AssociationSet Name="FK__Babysitte__babys__09746778" Association="Self.FK__Babysitte__babys__09746778">
       <End Role="Babysitter" EntitySet="Babysitter" />
@@ -793,6 +935,10 @@
     <AssociationSet Name="FK__CalmingVi__paren__46B27FE2" Association="Self.FK__CalmingVi__paren__46B27FE2">
       <End Role="Parent" EntitySet="Parent" />
       <End Role="CalmingVideo" EntitySet="CalmingVideo" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Cancellat__hire___214BF109" Association="Self.FK__Cancellat__hire___214BF109">
+      <End Role="Hire" EntitySet="Hire" />
+      <End Role="CancellationFee" EntitySet="CancellationFee" />
     </AssociationSet>
     <AssociationSet Name="FK__Child__parent_id__5070F446" Association="Self.FK__Child__parent_id__5070F446">
       <End Role="Parent" EntitySet="Parent" />
@@ -858,6 +1004,14 @@
       <End Role="Parent" EntitySet="Parent" />
       <End Role="Hire" EntitySet="Hire" />
     </AssociationSet>
+    <AssociationSet Name="FK__HireChild__child__1B9317B3" Association="Self.FK__HireChild__child__1B9317B3">
+      <End Role="Child" EntitySet="Child" />
+      <End Role="HireChild" EntitySet="HireChild" />
+    </AssociationSet>
+    <AssociationSet Name="FK__HireChild__hire___1A9EF37A" Association="Self.FK__HireChild__hire___1A9EF37A">
+      <End Role="Hire" EntitySet="Hire" />
+      <End Role="HireChild" EntitySet="HireChild" />
+    </AssociationSet>
     <AssociationSet Name="FK__LiveSessi__child__339FAB6E" Association="Self.FK__LiveSessi__child__339FAB6E">
       <End Role="Child" EntitySet="Child" />
       <End Role="LiveSession" EntitySet="LiveSession" />
@@ -865,6 +1019,10 @@
     <AssociationSet Name="FK__LiveSessi__paren__3493CFA7" Association="Self.FK__LiveSessi__paren__3493CFA7">
       <End Role="Parent" EntitySet="Parent" />
       <End Role="LiveSession" EntitySet="LiveSession" />
+    </AssociationSet>
+    <AssociationSet Name="FK__OffDay__babysitt__16CE6296" Association="Self.FK__OffDay__babysitt__16CE6296">
+      <End Role="Babysitter" EntitySet="Babysitter" />
+      <End Role="OffDay" EntitySet="OffDay" />
     </AssociationSet>
     <AssociationSet Name="FK__ParentLin__paren__503BEA1C" Association="Self.FK__ParentLin__paren__503BEA1C">
       <End Role="Parent" EntitySet="Parent" />
@@ -901,6 +1059,10 @@
     <AssociationSet Name="FK__Schedule__babysi__6FE99F9F" Association="Self.FK__Schedule__babysi__6FE99F9F">
       <End Role="Babysitter" EntitySet="Babysitter" />
       <End Role="Schedule" EntitySet="Schedule" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Substitut__hire___29E1370A" Association="Self.FK__Substitut__hire___29E1370A">
+      <End Role="Hire" EntitySet="Hire" />
+      <End Role="SubstituteRequest" EntitySet="SubstituteRequest" />
     </AssociationSet>
     <AssociationSet Name="FK_Hire_Child" Association="Self.FK_Hire_Child">
       <End Role="Child" EntitySet="Child" />

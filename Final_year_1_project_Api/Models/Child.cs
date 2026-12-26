@@ -23,6 +23,7 @@ namespace Final_year_1_project_Api.Models
             this.LiveSessions = new HashSet<LiveSession>();
             this.CryEvents = new HashSet<CryEvent>();
             this.ChildGuardians = new HashSet<ChildGuardian>();
+            this.HireChilds = new HashSet<HireChild>();
         }
     
         public int child_id { get; set; }
@@ -44,5 +45,6 @@ namespace Final_year_1_project_Api.Models
         public virtual ICollection<LiveSession> LiveSessions { get; set; }
         public virtual ICollection<CryEvent> CryEvents { get; set; }
         public virtual ICollection<ChildGuardian> ChildGuardians { get; set; }
+        public virtual ICollection<HireChild> HireChilds { get; set; }
     }
 }

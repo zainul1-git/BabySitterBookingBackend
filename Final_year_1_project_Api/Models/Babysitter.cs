@@ -24,6 +24,7 @@ namespace Final_year_1_project_Api.Models
             this.BabysitterRecommendations = new HashSet<BabysitterRecommendation>();
             this.BlockedBabysitters = new HashSet<BlockedBabysitter>();
             this.FavouriteBabysitters = new HashSet<FavouriteBabysitter>();
+            this.OffDays = new HashSet<OffDay>();
         }
     
         public int babysitter_id { get; set; }
@@ -46,6 +47,9 @@ namespace Final_year_1_project_Api.Models
         public Nullable<double> longitude { get; set; }
         public Nullable<double> radius_km { get; set; }
         public string child_gender_pref { get; set; }
+        public bool on_break { get; set; }
+        public Nullable<int> main_babysitter_id { get; set; }
+        public string relation { get; set; }
     
         public virtual ICollection<Hire> Hires { get; set; }
         public virtual ICollection<Rating> Ratings { get; set; }
@@ -55,5 +59,6 @@ namespace Final_year_1_project_Api.Models
         public virtual ICollection<BabysitterRecommendation> BabysitterRecommendations { get; set; }
         public virtual ICollection<BlockedBabysitter> BlockedBabysitters { get; set; }
         public virtual ICollection<FavouriteBabysitter> FavouriteBabysitters { get; set; }
+        public virtual ICollection<OffDay> OffDays { get; set; }
     }
 }
