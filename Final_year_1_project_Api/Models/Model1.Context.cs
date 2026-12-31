@@ -53,5 +53,8 @@ namespace Final_year_1_project_Api.Models
         public DbSet<AppNotice> AppNotices { get; set; }
         public DbSet<CancellationFee> CancellationFees { get; set; }
         public DbSet<SubstituteRequest> SubstituteRequests { get; set; }
+        public DbSet<VideoCheck> VideoChecks { get; set; }
+        public DbSet<PracticeCategory> PracticeCategories { get; set; }
+        public DbSet<PracticeItem> PracticeItems { get; set; }
     }
 }

@@ -23,6 +23,7 @@ namespace Final_year_1_project_Api.Models
         public int hire_id { get; set; }
         public string task_name { get; set; }
         public System.DateTime created_at { get; set; }
+        public bool added_later { get; set; }
     
         public virtual Hire Hire { get; set; }
         public virtual ICollection<TaskLog> TaskLogs { get; set; }

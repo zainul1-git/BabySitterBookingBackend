@@ -22,6 +22,9 @@ namespace Final_year_1_project_Api.Models
         public Nullable<int> parent_id { get; set; }
         public string comment { get; set; }
         public System.DateTime rated_at { get; set; }
+        public string reply_text { get; set; }
+        public Nullable<System.DateTime> replied_at { get; set; }
+        public bool is_cleared { get; set; }
     
         public virtual Babysitter Babysitter { get; set; }
         public virtual Child Child { get; set; }

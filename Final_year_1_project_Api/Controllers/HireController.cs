@@ -879,6 +879,12 @@ namespace Final_year_1_project_Api.Controllers
                 if (hire.status != "Accepted")
                     return Request.CreateResponse(HttpStatusCode.BadRequest, "Job is not in Accepted state");
 
+
+                // Kaam: babysitter ke pohanchne (ya parent ke "wo aa gayi hai" kehne) ke baghair job shuru nahi
+                if (hire.arrived_at == null)
+                    return Request.CreateResponse(HttpStatusCode.BadRequest,
+                        "The babysitter has not arrived yet. Wait for her arrival alert, or tap 'She is here' if she has already come.");
+
                 // babysitter ki koi aur job pehle se InProgress ho to start nahi
                 if (db.Hires.Any(h => h.hire_id != hire.hire_id && h.babysitter_id == hire.babysitter_id && h.status == "InProgress"))
                     return Request.CreateResponse(HttpStatusCode.BadRequest, "This babysitter is already on another job right now.");
@@ -1087,6 +1093,8 @@ namespace Final_year_1_project_Api.Controllers
                         children_count = db.HireChilds.Count(x => x.hire_id == h.hire_id),
                         h.cancelled_by,
                         h.cancel_reason,
+                        h.arrived_at,
+                        h.arrived_by,
                     })
                     .ToList();
 
@@ -1215,6 +1223,8 @@ namespace Final_year_1_project_Api.Controllers
         children_count = db.HireChilds.Count(x => x.hire_id == h.hire_id),
         h.cancelled_by,
         h.cancel_reason,
+        h.arrived_at,
+        h.arrived_by,
     })
     .ToList();
 
@@ -1258,6 +1268,22 @@ namespace Final_year_1_project_Api.Controllers
 
                 db.Ratings.Add(rating);
                 db.SaveChanges();
+
+                // Kaam: babysitter ko naye review ki in-app khabar. Khabar na bhi ja sake to review pehle hi save ho chuka hai
+                try
+                {
+                    int sid = Convert.ToInt32(model.babysitter_id);
+                    int pidr = Convert.ToInt32(model.parent_id);
+                    string pName = db.Parents.Where(p => p.parent_id == pidr).Select(p => p.full_name).FirstOrDefault() ?? "A parent";
+                    string note = pName + " gave you " + model.rating + " star" + (model.rating > 1 ? "s" : "");
+                    if (!string.IsNullOrWhiteSpace(model.comment)) note += ": \"" + model.comment.Trim() + "\"";
+                    if (sid > 0)
+                    {
+                        JobHelper.AddNotice(db, "Babysitter", sid, "New review", note, rating.hire_id);
+                        db.SaveChanges();
+                    }
+                }
+                catch { }
 
                 return Request.CreateResponse(HttpStatusCode.OK, new { message = "Rating submitted" });
             }

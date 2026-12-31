@@ -233,6 +233,9 @@
           <Property Name="cancel_reason" Type="varchar" MaxLength="300" />
           <Property Name="cancelled_at" Type="datetime" />
           <Property Name="original_babysitter_id" Type="int" />
+          <Property Name="arrived_at" Type="datetime" />
+          <Property Name="arrived_by" Type="varchar" MaxLength="10" />
+          <Property Name="arrival_seen" Type="bit" Nullable="false" />
         </EntityType>
         <EntityType Name="HireChild">
           <Key>
@@ -250,6 +253,7 @@
           <Property Name="hire_id" Type="int" Nullable="false" />
           <Property Name="task_name" Type="varchar" MaxLength="100" Nullable="false" />
           <Property Name="created_at" Type="datetime" Nullable="false" />
+          <Property Name="added_later" Type="bit" Nullable="false" />
         </EntityType>
         <EntityType Name="LiveSession">
           <Key>
@@ -316,6 +320,26 @@
           <Property Name="mode" Type="varchar" MaxLength="10" Nullable="false" />
           <Property Name="until_at" Type="datetime" />
         </EntityType>
+        <EntityType Name="PracticeCategory">
+          <Key>
+            <PropertyRef Name="category_id" />
+          </Key>
+          <Property Name="category_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="name" Type="varchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="PracticeItem">
+          <Key>
+            <PropertyRef Name="item_id" />
+          </Key>
+          <Property Name="item_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="name" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="category_id" Type="int" Nullable="false" />
+          <Property Name="price" Type="decimal" Precision="10" Scale="2" Nullable="false" />
+          <Property Name="image_url" Type="varchar" MaxLength="300" />
+          <Property Name="status" Type="varchar" MaxLength="20" Nullable="false" />
+          <Property Name="reply_text" Type="varchar" MaxLength="200" />
+          <Property Name="created_at" Type="datetime" Nullable="false" />
+        </EntityType>
         <EntityType Name="Rating">
           <Key>
             <PropertyRef Name="rating_id" />
@@ -328,6 +352,9 @@
           <Property Name="parent_id" Type="int" />
           <Property Name="comment" Type="varchar" MaxLength="500" />
           <Property Name="rated_at" Type="datetime" Nullable="false" />
+          <Property Name="reply_text" Type="varchar" MaxLength="300" />
+          <Property Name="replied_at" Type="datetime" />
+          <Property Name="is_cleared" Type="bit" Nullable="false" />
         </EntityType>
         <EntityType Name="Schedule">
           <Key>
@@ -359,6 +386,23 @@
           <Property Name="log_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="task_id" Type="int" Nullable="false" />
           <Property Name="completed_at" Type="datetime" Nullable="false" />
+          <Property Name="photo" Type="varchar" MaxLength="100" />
+          <Property Name="photo_removed" Type="bit" Nullable="false" />
+        </EntityType>
+        <EntityType Name="VideoCheck">
+          <Key>
+            <PropertyRef Name="check_id" />
+          </Key>
+          <Property Name="check_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="hire_id" Type="int" Nullable="false" />
+          <Property Name="parent_id" Type="int" Nullable="false" />
+          <Property Name="babysitter_id" Type="int" Nullable="false" />
+          <Property Name="purpose" Type="varchar" MaxLength="10" Nullable="false" />
+          <Property Name="room_name" Type="varchar" MaxLength="60" Nullable="false" />
+          <Property Name="status" Type="varchar" MaxLength="10" Nullable="false" />
+          <Property Name="requested_at" Type="datetime" Nullable="false" />
+          <Property Name="answered_at" Type="datetime" />
+          <Property Name="ended_at" Type="datetime" />
         </EntityType>
         <Association Name="FK__Babysitte__babys__09746778">
           <End Role="Babysitter" Type="Self.Babysitter" Multiplicity="1" />
@@ -786,6 +830,18 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK__PracticeI__categ__39237A9A">
+          <End Role="PracticeCategory" Type="Self.PracticeCategory" Multiplicity="1" />
+          <End Role="PracticeItem" Type="Self.PracticeItem" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PracticeCategory">
+              <PropertyRef Name="category_id" />
+            </Principal>
+            <Dependent Role="PracticeItem">
+              <PropertyRef Name="category_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK__Rating__babysitt__5BE2A6F2">
           <End Role="Babysitter" Type="Self.Babysitter" Multiplicity="0..1" />
           <End Role="Rating" Type="Self.Rating" Multiplicity="*" />
@@ -832,6 +888,20 @@
               <PropertyRef Name="hire_id" />
             </Principal>
             <Dependent Role="SubstituteRequest">
+              <PropertyRef Name="hire_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__VideoChec__hire___32767D0B">
+          <End Role="Hire" Type="Self.Hire" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="VideoCheck" Type="Self.VideoCheck" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Hire">
+              <PropertyRef Name="hire_id" />
+            </Principal>
+            <Dependent Role="VideoCheck">
               <PropertyRef Name="hire_id" />
             </Dependent>
           </ReferentialConstraint>
@@ -913,10 +983,13 @@
           <EntitySet Name="ParentLink" EntityType="Self.ParentLink" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ParentRating" EntityType="Self.ParentRating" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ParentStatus" EntityType="Self.ParentStatus" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PracticeCategory" EntityType="Self.PracticeCategory" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PracticeItem" EntityType="Self.PracticeItem" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Rating" EntityType="Self.Rating" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Schedule" EntityType="Self.Schedule" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="SubstituteRequest" EntityType="Self.SubstituteRequest" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="TaskLog" EntityType="Self.TaskLog" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="VideoCheck" EntityType="Self.VideoCheck" Schema="dbo" store:Type="Tables" />
           <AssociationSet Name="FK__Babysitte__babys__09746778" Association="Self.FK__Babysitte__babys__09746778">
             <End Role="Babysitter" EntitySet="Babysitter" />
             <End Role="BabysitterRecommendation" EntitySet="BabysitterRecommendation" />
@@ -1053,6 +1126,10 @@
             <End Role="Parent" EntitySet="Parent" />
             <End Role="ParentStatus" EntitySet="ParentStatus" />
           </AssociationSet>
+          <AssociationSet Name="FK__PracticeI__categ__39237A9A" Association="Self.FK__PracticeI__categ__39237A9A">
+            <End Role="PracticeCategory" EntitySet="PracticeCategory" />
+            <End Role="PracticeItem" EntitySet="PracticeItem" />
+          </AssociationSet>
           <AssociationSet Name="FK__Rating__babysitt__5BE2A6F2" Association="Self.FK__Rating__babysitt__5BE2A6F2">
             <End Role="Babysitter" EntitySet="Babysitter" />
             <End Role="Rating" EntitySet="Rating" />
@@ -1068,6 +1145,10 @@
           <AssociationSet Name="FK__Substitut__hire___29E1370A" Association="Self.FK__Substitut__hire___29E1370A">
             <End Role="Hire" EntitySet="Hire" />
             <End Role="SubstituteRequest" EntitySet="SubstituteRequest" />
+          </AssociationSet>
+          <AssociationSet Name="FK__VideoChec__hire___32767D0B" Association="Self.FK__VideoChec__hire___32767D0B">
+            <End Role="Hire" EntitySet="Hire" />
+            <End Role="VideoCheck" EntitySet="VideoCheck" />
           </AssociationSet>
           <AssociationSet Name="FK_Hire_Child" Association="Self.FK_Hire_Child">
             <End Role="Child" EntitySet="Child" />
@@ -1193,6 +1274,10 @@
           <NavigationProperty Name="CancellationFees" Relationship="BabySitterBookingandBabyMinderFypModel.FK__Cancellat__hire___214BF109" FromRole="Hire" ToRole="CancellationFee" />
           <Property Name="original_babysitter_id" Type="Int32" />
           <NavigationProperty Name="SubstituteRequests" Relationship="BabySitterBookingandBabyMinderFypModel.FK__Substitut__hire___29E1370A" FromRole="Hire" ToRole="SubstituteRequest" />
+          <Property Name="arrived_at" Type="DateTime" Precision="3" />
+          <Property Name="arrived_by" Type="String" MaxLength="10" FixedLength="false" Unicode="false" />
+          <Property Name="arrival_seen" Type="Boolean" Nullable="false" />
+          <NavigationProperty Name="VideoChecks" Relationship="BabySitterBookingandBabyMinderFypModel.FK__VideoChec__hire___32767D0B" FromRole="Hire" ToRole="VideoCheck" />
         </EntityType>
         <EntityType Name="Parent">
           <Key>
@@ -1237,6 +1322,9 @@
           <Property Name="comment" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
           <Property Name="rated_at" Type="DateTime" Nullable="false" Precision="3" />
           <NavigationProperty Name="Hire" Relationship="BabySitterBookingandBabyMinderFypModel.FK_Rating_Hire" FromRole="Rating" ToRole="Hire" />
+          <Property Name="reply_text" Type="String" MaxLength="300" FixedLength="false" Unicode="false" />
+          <Property Name="replied_at" Type="DateTime" Precision="3" />
+          <Property Name="is_cleared" Type="Boolean" Nullable="false" />
         </EntityType>
         <EntityType Name="Schedule">
           <Key>
@@ -1520,6 +1608,17 @@
             <End Role="Hire" EntitySet="Hires" />
             <End Role="SubstituteRequest" EntitySet="SubstituteRequests" />
           </AssociationSet>
+          <EntitySet Name="VideoChecks" EntityType="BabySitterBookingandBabyMinderFypModel.VideoCheck" />
+          <AssociationSet Name="FK__VideoChec__hire___32767D0B" Association="BabySitterBookingandBabyMinderFypModel.FK__VideoChec__hire___32767D0B">
+            <End Role="Hire" EntitySet="Hires" />
+            <End Role="VideoCheck" EntitySet="VideoChecks" />
+          </AssociationSet>
+          <EntitySet Name="PracticeCategories" EntityType="BabySitterBookingandBabyMinderFypModel.PracticeCategory" />
+          <EntitySet Name="PracticeItems" EntityType="BabySitterBookingandBabyMinderFypModel.PracticeItem" />
+          <AssociationSet Name="FK__PracticeI__categ__39237A9A" Association="BabySitterBookingandBabyMinderFypModel.FK__PracticeI__categ__39237A9A">
+            <End Role="PracticeCategory" EntitySet="PracticeCategories" />
+            <End Role="PracticeItem" EntitySet="PracticeItems" />
+          </AssociationSet>
         </EntityContainer>
         <Association Name="FK_Hire_Child">
           <End Type="BabySitterBookingandBabyMinderFypModel.Child" Role="Child" Multiplicity="0..1" />
@@ -1694,6 +1793,7 @@
           <Property Name="created_at" Type="DateTime" Nullable="false" Precision="3" />
           <NavigationProperty Name="Hire" Relationship="BabySitterBookingandBabyMinderFypModel.FK_JobTask_Hire" FromRole="JobTask" ToRole="Hire" />
           <NavigationProperty Name="TaskLogs" Relationship="BabySitterBookingandBabyMinderFypModel.FK_TaskLog_JobTask" FromRole="JobTask" ToRole="TaskLog" />
+          <Property Name="added_later" Type="Boolean" Nullable="false" />
         </EntityType>
         <EntityType Name="TaskLog">
           <Key>
@@ -1703,6 +1803,8 @@
           <Property Name="task_id" Type="Int32" Nullable="false" />
           <Property Name="completed_at" Type="DateTime" Nullable="false" Precision="3" />
           <NavigationProperty Name="JobTask" Relationship="BabySitterBookingandBabyMinderFypModel.FK_TaskLog_JobTask" FromRole="TaskLog" ToRole="JobTask" />
+          <Property Name="photo" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="photo_removed" Type="Boolean" Nullable="false" />
         </EntityType>
         <Association Name="FK_JobTask_Hire">
           <End Type="BabySitterBookingandBabyMinderFypModel.Hire" Role="Hire" Multiplicity="1">
@@ -2255,6 +2357,70 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <EntityType Name="VideoCheck">
+          <Key>
+            <PropertyRef Name="check_id" />
+          </Key>
+          <Property Name="check_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="hire_id" Type="Int32" Nullable="false" />
+          <Property Name="parent_id" Type="Int32" Nullable="false" />
+          <Property Name="babysitter_id" Type="Int32" Nullable="false" />
+          <Property Name="purpose" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="false" />
+          <Property Name="room_name" Type="String" Nullable="false" MaxLength="60" FixedLength="false" Unicode="false" />
+          <Property Name="status" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="false" />
+          <Property Name="requested_at" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="answered_at" Type="DateTime" Precision="3" />
+          <Property Name="ended_at" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="Hire" Relationship="BabySitterBookingandBabyMinderFypModel.FK__VideoChec__hire___32767D0B" FromRole="VideoCheck" ToRole="Hire" />
+        </EntityType>
+        <Association Name="FK__VideoChec__hire___32767D0B">
+          <End Type="BabySitterBookingandBabyMinderFypModel.Hire" Role="Hire" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="BabySitterBookingandBabyMinderFypModel.VideoCheck" Role="VideoCheck" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Hire">
+              <PropertyRef Name="hire_id" />
+            </Principal>
+            <Dependent Role="VideoCheck">
+              <PropertyRef Name="hire_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="PracticeCategory">
+          <Key>
+            <PropertyRef Name="category_id" />
+          </Key>
+          <Property Name="category_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="name" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+          <NavigationProperty Name="PracticeItems" Relationship="BabySitterBookingandBabyMinderFypModel.FK__PracticeI__categ__39237A9A" FromRole="PracticeCategory" ToRole="PracticeItem" />
+        </EntityType>
+        <EntityType Name="PracticeItem">
+          <Key>
+            <PropertyRef Name="item_id" />
+          </Key>
+          <Property Name="item_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="name" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="category_id" Type="Int32" Nullable="false" />
+          <Property Name="price" Type="Decimal" Nullable="false" Precision="10" Scale="2" />
+          <Property Name="image_url" Type="String" MaxLength="300" FixedLength="false" Unicode="false" />
+          <Property Name="status" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="reply_text" Type="String" MaxLength="200" FixedLength="false" Unicode="false" />
+          <Property Name="created_at" Type="DateTime" Nullable="false" Precision="3" />
+          <NavigationProperty Name="PracticeCategory" Relationship="BabySitterBookingandBabyMinderFypModel.FK__PracticeI__categ__39237A9A" FromRole="PracticeItem" ToRole="PracticeCategory" />
+        </EntityType>
+        <Association Name="FK__PracticeI__categ__39237A9A">
+          <End Type="BabySitterBookingandBabyMinderFypModel.PracticeCategory" Role="PracticeCategory" Multiplicity="1" />
+          <End Type="BabySitterBookingandBabyMinderFypModel.PracticeItem" Role="PracticeItem" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PracticeCategory">
+              <PropertyRef Name="category_id" />
+            </Principal>
+            <Dependent Role="PracticeItem">
+              <PropertyRef Name="category_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -2309,6 +2475,9 @@
           <EntitySetMapping Name="Hires">
             <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.Hire">
               <MappingFragment StoreEntitySet="Hire">
+                <ScalarProperty Name="arrival_seen" ColumnName="arrival_seen" />
+                <ScalarProperty Name="arrived_by" ColumnName="arrived_by" />
+                <ScalarProperty Name="arrived_at" ColumnName="arrived_at" />
                 <ScalarProperty Name="original_babysitter_id" ColumnName="original_babysitter_id" />
                 <ScalarProperty Name="cancelled_at" ColumnName="cancelled_at" />
                 <ScalarProperty Name="cancel_reason" ColumnName="cancel_reason" />
@@ -2356,6 +2525,9 @@
           <EntitySetMapping Name="Ratings">
             <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.Rating">
               <MappingFragment StoreEntitySet="Rating">
+                <ScalarProperty Name="is_cleared" ColumnName="is_cleared" />
+                <ScalarProperty Name="replied_at" ColumnName="replied_at" />
+                <ScalarProperty Name="reply_text" ColumnName="reply_text" />
                 <ScalarProperty Name="rated_at" ColumnName="rated_at" />
                 <ScalarProperty Name="comment" ColumnName="comment" />
                 <ScalarProperty Name="parent_id" ColumnName="parent_id" />
@@ -2418,6 +2590,7 @@
           <EntitySetMapping Name="JobTasks">
             <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.JobTask">
               <MappingFragment StoreEntitySet="JobTask">
+                <ScalarProperty Name="added_later" ColumnName="added_later" />
                 <ScalarProperty Name="created_at" ColumnName="created_at" />
                 <ScalarProperty Name="task_name" ColumnName="task_name" />
                 <ScalarProperty Name="hire_id" ColumnName="hire_id" />
@@ -2428,6 +2601,8 @@
           <EntitySetMapping Name="TaskLogs">
             <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.TaskLog">
               <MappingFragment StoreEntitySet="TaskLog">
+                <ScalarProperty Name="photo_removed" ColumnName="photo_removed" />
+                <ScalarProperty Name="photo" ColumnName="photo" />
                 <ScalarProperty Name="completed_at" ColumnName="completed_at" />
                 <ScalarProperty Name="task_id" ColumnName="task_id" />
                 <ScalarProperty Name="log_id" ColumnName="log_id" />
@@ -2641,6 +2816,44 @@
                 <ScalarProperty Name="from_babysitter_id" ColumnName="from_babysitter_id" />
                 <ScalarProperty Name="hire_id" ColumnName="hire_id" />
                 <ScalarProperty Name="req_id" ColumnName="req_id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="VideoChecks">
+            <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.VideoCheck">
+              <MappingFragment StoreEntitySet="VideoCheck">
+                <ScalarProperty Name="ended_at" ColumnName="ended_at" />
+                <ScalarProperty Name="answered_at" ColumnName="answered_at" />
+                <ScalarProperty Name="requested_at" ColumnName="requested_at" />
+                <ScalarProperty Name="status" ColumnName="status" />
+                <ScalarProperty Name="room_name" ColumnName="room_name" />
+                <ScalarProperty Name="purpose" ColumnName="purpose" />
+                <ScalarProperty Name="babysitter_id" ColumnName="babysitter_id" />
+                <ScalarProperty Name="parent_id" ColumnName="parent_id" />
+                <ScalarProperty Name="hire_id" ColumnName="hire_id" />
+                <ScalarProperty Name="check_id" ColumnName="check_id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PracticeCategories">
+            <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.PracticeCategory">
+              <MappingFragment StoreEntitySet="PracticeCategory">
+                <ScalarProperty Name="name" ColumnName="name" />
+                <ScalarProperty Name="category_id" ColumnName="category_id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PracticeItems">
+            <EntityTypeMapping TypeName="BabySitterBookingandBabyMinderFypModel.PracticeItem">
+              <MappingFragment StoreEntitySet="PracticeItem">
+                <ScalarProperty Name="created_at" ColumnName="created_at" />
+                <ScalarProperty Name="reply_text" ColumnName="reply_text" />
+                <ScalarProperty Name="status" ColumnName="status" />
+                <ScalarProperty Name="image_url" ColumnName="image_url" />
+                <ScalarProperty Name="price" ColumnName="price" />
+                <ScalarProperty Name="category_id" ColumnName="category_id" />
+                <ScalarProperty Name="name" ColumnName="name" />
+                <ScalarProperty Name="item_id" ColumnName="item_id" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

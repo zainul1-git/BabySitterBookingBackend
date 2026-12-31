@@ -413,6 +413,11 @@ namespace Final_year_1_project_Api.Controllers
                 // job badli ke account par muntaqil; asli babysitter yaad rakhi jati hai
                 hire.original_babysitter_id = hire.babysitter_id;
                 hire.babysitter_id = subId;
+
+                hire.arrived_at = null;
+                hire.arrived_by = null;
+                hire.arrival_seen = false;
+
                 r.status = "Approved";
                 r.responded_at = DateTime.Now;
 

@@ -323,6 +323,7 @@ namespace Final_year_1_project_Api.Controllers
                         rating = Convert.ToInt32(r.rating1),
                         r.comment,
                         r.rated_at,
+                        r.reply_text,
                         parent_name = names.ContainsKey(pid) ? names[pid] : "Parent"
                     };
                 }).ToList();

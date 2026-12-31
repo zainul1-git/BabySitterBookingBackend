@@ -17,6 +17,8 @@ namespace Final_year_1_project_Api.Models
         public int log_id { get; set; }
         public int task_id { get; set; }
         public System.DateTime completed_at { get; set; }
+        public string photo { get; set; }
+        public bool photo_removed { get; set; }
     
         public virtual JobTask JobTask { get; set; }
     }

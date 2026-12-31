@@ -228,6 +228,9 @@
     <Property Name="cancel_reason" Type="varchar" MaxLength="300" />
     <Property Name="cancelled_at" Type="datetime" />
     <Property Name="original_babysitter_id" Type="int" />
+    <Property Name="arrived_at" Type="datetime" />
+    <Property Name="arrived_by" Type="varchar" MaxLength="10" />
+    <Property Name="arrival_seen" Type="bit" Nullable="false" />
   </EntityType>
   <EntityType Name="HireChild">
     <Key>
@@ -245,6 +248,7 @@
     <Property Name="hire_id" Type="int" Nullable="false" />
     <Property Name="task_name" Type="varchar" MaxLength="100" Nullable="false" />
     <Property Name="created_at" Type="datetime" Nullable="false" />
+    <Property Name="added_later" Type="bit" Nullable="false" />
   </EntityType>
   <EntityType Name="LiveSession">
     <Key>
@@ -311,6 +315,26 @@
     <Property Name="mode" Type="varchar" MaxLength="10" Nullable="false" />
     <Property Name="until_at" Type="datetime" />
   </EntityType>
+  <EntityType Name="PracticeCategory">
+    <Key>
+      <PropertyRef Name="category_id" />
+    </Key>
+    <Property Name="category_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="name" Type="varchar" MaxLength="50" Nullable="false" />
+  </EntityType>
+  <EntityType Name="PracticeItem">
+    <Key>
+      <PropertyRef Name="item_id" />
+    </Key>
+    <Property Name="item_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="name" Type="varchar" MaxLength="100" Nullable="false" />
+    <Property Name="category_id" Type="int" Nullable="false" />
+    <Property Name="price" Type="decimal" Precision="10" Scale="2" Nullable="false" />
+    <Property Name="image_url" Type="varchar" MaxLength="300" />
+    <Property Name="status" Type="varchar" MaxLength="20" Nullable="false" />
+    <Property Name="reply_text" Type="varchar" MaxLength="200" />
+    <Property Name="created_at" Type="datetime" Nullable="false" />
+  </EntityType>
   <EntityType Name="Rating">
     <Key>
       <PropertyRef Name="rating_id" />
@@ -323,6 +347,9 @@
     <Property Name="parent_id" Type="int" />
     <Property Name="comment" Type="varchar" MaxLength="500" />
     <Property Name="rated_at" Type="datetime" Nullable="false" />
+    <Property Name="reply_text" Type="varchar" MaxLength="300" />
+    <Property Name="replied_at" Type="datetime" />
+    <Property Name="is_cleared" Type="bit" Nullable="false" />
   </EntityType>
   <EntityType Name="Schedule">
     <Key>
@@ -354,6 +381,23 @@
     <Property Name="log_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
     <Property Name="task_id" Type="int" Nullable="false" />
     <Property Name="completed_at" Type="datetime" Nullable="false" />
+    <Property Name="photo" Type="varchar" MaxLength="100" />
+    <Property Name="photo_removed" Type="bit" Nullable="false" />
+  </EntityType>
+  <EntityType Name="VideoCheck">
+    <Key>
+      <PropertyRef Name="check_id" />
+    </Key>
+    <Property Name="check_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="hire_id" Type="int" Nullable="false" />
+    <Property Name="parent_id" Type="int" Nullable="false" />
+    <Property Name="babysitter_id" Type="int" Nullable="false" />
+    <Property Name="purpose" Type="varchar" MaxLength="10" Nullable="false" />
+    <Property Name="room_name" Type="varchar" MaxLength="60" Nullable="false" />
+    <Property Name="status" Type="varchar" MaxLength="10" Nullable="false" />
+    <Property Name="requested_at" Type="datetime" Nullable="false" />
+    <Property Name="answered_at" Type="datetime" />
+    <Property Name="ended_at" Type="datetime" />
   </EntityType>
   <Association Name="FK__Babysitte__babys__09746778">
     <End Role="Babysitter" Type="Self.Babysitter" Multiplicity="1" />
@@ -781,6 +825,18 @@
       </Dependent>
     </ReferentialConstraint>
   </Association>
+  <Association Name="FK__PracticeI__categ__39237A9A">
+    <End Role="PracticeCategory" Type="Self.PracticeCategory" Multiplicity="1" />
+    <End Role="PracticeItem" Type="Self.PracticeItem" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="PracticeCategory">
+        <PropertyRef Name="category_id" />
+      </Principal>
+      <Dependent Role="PracticeItem">
+        <PropertyRef Name="category_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
   <Association Name="FK__Rating__babysitt__5BE2A6F2">
     <End Role="Babysitter" Type="Self.Babysitter" Multiplicity="0..1" />
     <End Role="Rating" Type="Self.Rating" Multiplicity="*" />
@@ -827,6 +883,20 @@
         <PropertyRef Name="hire_id" />
       </Principal>
       <Dependent Role="SubstituteRequest">
+        <PropertyRef Name="hire_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__VideoChec__hire___32767D0B">
+    <End Role="Hire" Type="Self.Hire" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="VideoCheck" Type="Self.VideoCheck" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Hire">
+        <PropertyRef Name="hire_id" />
+      </Principal>
+      <Dependent Role="VideoCheck">
         <PropertyRef Name="hire_id" />
       </Dependent>
     </ReferentialConstraint>
@@ -908,10 +978,13 @@
     <EntitySet Name="ParentLink" EntityType="Self.ParentLink" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="ParentRating" EntityType="Self.ParentRating" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="ParentStatus" EntityType="Self.ParentStatus" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="PracticeCategory" EntityType="Self.PracticeCategory" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="PracticeItem" EntityType="Self.PracticeItem" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Rating" EntityType="Self.Rating" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Schedule" EntityType="Self.Schedule" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="SubstituteRequest" EntityType="Self.SubstituteRequest" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="TaskLog" EntityType="Self.TaskLog" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="VideoCheck" EntityType="Self.VideoCheck" Schema="dbo" store:Type="Tables" />
     <AssociationSet Name="FK__Babysitte__babys__09746778" Association="Self.FK__Babysitte__babys__09746778">
       <End Role="Babysitter" EntitySet="Babysitter" />
       <End Role="BabysitterRecommendation" EntitySet="BabysitterRecommendation" />
@@ -1048,6 +1121,10 @@
       <End Role="Parent" EntitySet="Parent" />
       <End Role="ParentStatus" EntitySet="ParentStatus" />
     </AssociationSet>
+    <AssociationSet Name="FK__PracticeI__categ__39237A9A" Association="Self.FK__PracticeI__categ__39237A9A">
+      <End Role="PracticeCategory" EntitySet="PracticeCategory" />
+      <End Role="PracticeItem" EntitySet="PracticeItem" />
+    </AssociationSet>
     <AssociationSet Name="FK__Rating__babysitt__5BE2A6F2" Association="Self.FK__Rating__babysitt__5BE2A6F2">
       <End Role="Babysitter" EntitySet="Babysitter" />
       <End Role="Rating" EntitySet="Rating" />
@@ -1063,6 +1140,10 @@
     <AssociationSet Name="FK__Substitut__hire___29E1370A" Association="Self.FK__Substitut__hire___29E1370A">
       <End Role="Hire" EntitySet="Hire" />
       <End Role="SubstituteRequest" EntitySet="SubstituteRequest" />
+    </AssociationSet>
+    <AssociationSet Name="FK__VideoChec__hire___32767D0B" Association="Self.FK__VideoChec__hire___32767D0B">
+      <End Role="Hire" EntitySet="Hire" />
+      <End Role="VideoCheck" EntitySet="VideoCheck" />
     </AssociationSet>
     <AssociationSet Name="FK_Hire_Child" Association="Self.FK_Hire_Child">
       <End Role="Child" EntitySet="Child" />

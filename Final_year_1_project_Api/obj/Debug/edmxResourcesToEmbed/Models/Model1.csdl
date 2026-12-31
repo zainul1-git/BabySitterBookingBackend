@@ -103,6 +103,10 @@
     <NavigationProperty Name="CancellationFees" Relationship="BabySitterBookingandBabyMinderFypModel.FK__Cancellat__hire___214BF109" FromRole="Hire" ToRole="CancellationFee" />
     <Property Name="original_babysitter_id" Type="Int32" />
     <NavigationProperty Name="SubstituteRequests" Relationship="BabySitterBookingandBabyMinderFypModel.FK__Substitut__hire___29E1370A" FromRole="Hire" ToRole="SubstituteRequest" />
+    <Property Name="arrived_at" Type="DateTime" Precision="3" />
+    <Property Name="arrived_by" Type="String" MaxLength="10" FixedLength="false" Unicode="false" />
+    <Property Name="arrival_seen" Type="Boolean" Nullable="false" />
+    <NavigationProperty Name="VideoChecks" Relationship="BabySitterBookingandBabyMinderFypModel.FK__VideoChec__hire___32767D0B" FromRole="Hire" ToRole="VideoCheck" />
   </EntityType>
   <EntityType Name="Parent">
     <Key>
@@ -147,6 +151,9 @@
     <Property Name="comment" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
     <Property Name="rated_at" Type="DateTime" Nullable="false" Precision="3" />
     <NavigationProperty Name="Hire" Relationship="BabySitterBookingandBabyMinderFypModel.FK_Rating_Hire" FromRole="Rating" ToRole="Hire" />
+    <Property Name="reply_text" Type="String" MaxLength="300" FixedLength="false" Unicode="false" />
+    <Property Name="replied_at" Type="DateTime" Precision="3" />
+    <Property Name="is_cleared" Type="Boolean" Nullable="false" />
   </EntityType>
   <EntityType Name="Schedule">
     <Key>
@@ -430,6 +437,17 @@
       <End Role="Hire" EntitySet="Hires" />
       <End Role="SubstituteRequest" EntitySet="SubstituteRequests" />
     </AssociationSet>
+    <EntitySet Name="VideoChecks" EntityType="BabySitterBookingandBabyMinderFypModel.VideoCheck" />
+    <AssociationSet Name="FK__VideoChec__hire___32767D0B" Association="BabySitterBookingandBabyMinderFypModel.FK__VideoChec__hire___32767D0B">
+      <End Role="Hire" EntitySet="Hires" />
+      <End Role="VideoCheck" EntitySet="VideoChecks" />
+    </AssociationSet>
+    <EntitySet Name="PracticeCategories" EntityType="BabySitterBookingandBabyMinderFypModel.PracticeCategory" />
+    <EntitySet Name="PracticeItems" EntityType="BabySitterBookingandBabyMinderFypModel.PracticeItem" />
+    <AssociationSet Name="FK__PracticeI__categ__39237A9A" Association="BabySitterBookingandBabyMinderFypModel.FK__PracticeI__categ__39237A9A">
+      <End Role="PracticeCategory" EntitySet="PracticeCategories" />
+      <End Role="PracticeItem" EntitySet="PracticeItems" />
+    </AssociationSet>
   </EntityContainer>
   <Association Name="FK_Hire_Child">
     <End Type="BabySitterBookingandBabyMinderFypModel.Child" Role="Child" Multiplicity="0..1" />
@@ -604,6 +622,7 @@
     <Property Name="created_at" Type="DateTime" Nullable="false" Precision="3" />
     <NavigationProperty Name="Hire" Relationship="BabySitterBookingandBabyMinderFypModel.FK_JobTask_Hire" FromRole="JobTask" ToRole="Hire" />
     <NavigationProperty Name="TaskLogs" Relationship="BabySitterBookingandBabyMinderFypModel.FK_TaskLog_JobTask" FromRole="JobTask" ToRole="TaskLog" />
+    <Property Name="added_later" Type="Boolean" Nullable="false" />
   </EntityType>
   <EntityType Name="TaskLog">
     <Key>
@@ -613,6 +632,8 @@
     <Property Name="task_id" Type="Int32" Nullable="false" />
     <Property Name="completed_at" Type="DateTime" Nullable="false" Precision="3" />
     <NavigationProperty Name="JobTask" Relationship="BabySitterBookingandBabyMinderFypModel.FK_TaskLog_JobTask" FromRole="TaskLog" ToRole="JobTask" />
+    <Property Name="photo" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+    <Property Name="photo_removed" Type="Boolean" Nullable="false" />
   </EntityType>
   <Association Name="FK_JobTask_Hire">
     <End Type="BabySitterBookingandBabyMinderFypModel.Hire" Role="Hire" Multiplicity="1">
@@ -1162,6 +1183,70 @@
       </Principal>
       <Dependent Role="SubstituteRequest">
         <PropertyRef Name="hire_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityType Name="VideoCheck">
+    <Key>
+      <PropertyRef Name="check_id" />
+    </Key>
+    <Property Name="check_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="hire_id" Type="Int32" Nullable="false" />
+    <Property Name="parent_id" Type="Int32" Nullable="false" />
+    <Property Name="babysitter_id" Type="Int32" Nullable="false" />
+    <Property Name="purpose" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="false" />
+    <Property Name="room_name" Type="String" Nullable="false" MaxLength="60" FixedLength="false" Unicode="false" />
+    <Property Name="status" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="false" />
+    <Property Name="requested_at" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="answered_at" Type="DateTime" Precision="3" />
+    <Property Name="ended_at" Type="DateTime" Precision="3" />
+    <NavigationProperty Name="Hire" Relationship="BabySitterBookingandBabyMinderFypModel.FK__VideoChec__hire___32767D0B" FromRole="VideoCheck" ToRole="Hire" />
+  </EntityType>
+  <Association Name="FK__VideoChec__hire___32767D0B">
+    <End Type="BabySitterBookingandBabyMinderFypModel.Hire" Role="Hire" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Type="BabySitterBookingandBabyMinderFypModel.VideoCheck" Role="VideoCheck" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Hire">
+        <PropertyRef Name="hire_id" />
+      </Principal>
+      <Dependent Role="VideoCheck">
+        <PropertyRef Name="hire_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityType Name="PracticeCategory">
+    <Key>
+      <PropertyRef Name="category_id" />
+    </Key>
+    <Property Name="category_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="name" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+    <NavigationProperty Name="PracticeItems" Relationship="BabySitterBookingandBabyMinderFypModel.FK__PracticeI__categ__39237A9A" FromRole="PracticeCategory" ToRole="PracticeItem" />
+  </EntityType>
+  <EntityType Name="PracticeItem">
+    <Key>
+      <PropertyRef Name="item_id" />
+    </Key>
+    <Property Name="item_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="name" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
+    <Property Name="category_id" Type="Int32" Nullable="false" />
+    <Property Name="price" Type="Decimal" Nullable="false" Precision="10" Scale="2" />
+    <Property Name="image_url" Type="String" MaxLength="300" FixedLength="false" Unicode="false" />
+    <Property Name="status" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="false" />
+    <Property Name="reply_text" Type="String" MaxLength="200" FixedLength="false" Unicode="false" />
+    <Property Name="created_at" Type="DateTime" Nullable="false" Precision="3" />
+    <NavigationProperty Name="PracticeCategory" Relationship="BabySitterBookingandBabyMinderFypModel.FK__PracticeI__categ__39237A9A" FromRole="PracticeItem" ToRole="PracticeCategory" />
+  </EntityType>
+  <Association Name="FK__PracticeI__categ__39237A9A">
+    <End Type="BabySitterBookingandBabyMinderFypModel.PracticeCategory" Role="PracticeCategory" Multiplicity="1" />
+    <End Type="BabySitterBookingandBabyMinderFypModel.PracticeItem" Role="PracticeItem" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="PracticeCategory">
+        <PropertyRef Name="category_id" />
+      </Principal>
+      <Dependent Role="PracticeItem">
+        <PropertyRef Name="category_id" />
       </Dependent>
     </ReferentialConstraint>
   </Association>

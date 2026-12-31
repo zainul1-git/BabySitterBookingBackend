@@ -24,6 +24,7 @@ namespace Final_year_1_project_Api.Models
             this.HireChilds = new HashSet<HireChild>();
             this.CancellationFees = new HashSet<CancellationFee>();
             this.SubstituteRequests = new HashSet<SubstituteRequest>();
+            this.VideoChecks = new HashSet<VideoCheck>();
         }
     
         public int hire_id { get; set; }
@@ -53,6 +54,9 @@ namespace Final_year_1_project_Api.Models
         public string cancel_reason { get; set; }
         public Nullable<System.DateTime> cancelled_at { get; set; }
         public Nullable<int> original_babysitter_id { get; set; }
+        public Nullable<System.DateTime> arrived_at { get; set; }
+        public string arrived_by { get; set; }
+        public bool arrival_seen { get; set; }
     
         public virtual Babysitter Babysitter { get; set; }
         public virtual Parent Parent { get; set; }
@@ -65,5 +69,6 @@ namespace Final_year_1_project_Api.Models
         public virtual ICollection<HireChild> HireChilds { get; set; }
         public virtual ICollection<CancellationFee> CancellationFees { get; set; }
         public virtual ICollection<SubstituteRequest> SubstituteRequests { get; set; }
+        public virtual ICollection<VideoCheck> VideoChecks { get; set; }
     }
 }
